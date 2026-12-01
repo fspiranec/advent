@@ -22,7 +22,7 @@
     <h1>Advent u Zagrebu 2026 – karta</h1>
     <p>28. studenoga 2026. – 7. siječnja 2027. · zagrijavanje od 25. 11. · ulaz na sve lokacije besplatan</p>
     <div class="hright">
-      <button class="music" id="music" aria-pressed="false" aria-label="Božićna glazba"><span class="mi" aria-hidden="true">♪</span> Glazba <small id="musicName" hidden></small></button>
+      <button class="music" id="music" aria-pressed="false" aria-label="Božićna glazba"><span class="mi" aria-hidden="true">♪</span> Glazba <small id="musicName" hidden></small></button><button class="music mnext" id="musicNext" aria-label="Sljedeća pjesma" title="Sljedeća pjesma" hidden>⏭</button>
       <div class="count" id="count"></div>
     </div>
   </div>
@@ -38,6 +38,7 @@
     <div class="mapbox" id="mapbox">
       <svg id="map" role="img" aria-label="Shematska karta centra Zagreba s adventskim lokacijama"></svg>
       <div class="zoom"><button id="zin" aria-label="Povećaj">+</button><button id="zout" aria-label="Smanji">−</button><button id="zre" aria-label="Vrati prikaz" style="font-size:15px">⟲</button></div>
+      <div id="edges" aria-label="Lokacije izvan prikaza"></div>
       <div class="note">Shematski prikaz, položaji su približni</div>
     </div>
   </div>

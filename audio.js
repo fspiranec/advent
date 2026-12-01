@@ -1,6 +1,8 @@
 // Božićne melodije u pozadini – sintetizirane u pregledniku (Web Audio API).
 // Nema audio datoteka ni licenci: sve su skladbe javno dobro (Jingle Bells 1857,
-// Deck the Halls, We Wish You a Merry Christmas, Tiha noć 1818), a zvuk se
+// Deck the Halls, We Wish You a Merry Christmas, Tiha noć 1818, Joy to the World,
+// Adeste Fideles, Hark! The Herald Angels Sing, Good King Wenceslas, O Tannenbaum),
+// pjesme se vrte nasumičnim redom, a zvuk se
 // generira u kodu kao glazbena kutija.
 // Svira tek kad korisnik klikne gumb (preglednici ne dopuštaju autoplay).
 {
@@ -23,14 +25,42 @@ const SONGS=[
   m:'G4 1.5,A4 .5,G4 1,E4 3,G4 1.5,A4 .5,G4 1,E4 3,D5 2,D5 1,B4 3,C5 2,C5 1,G4 3,'+
     'A4 2,A4 1,C5 1.5,B4 .5,A4 1,G4 1.5,A4 .5,G4 1,E4 3,A4 2,A4 1,C5 1.5,B4 .5,A4 1,G4 1.5,A4 .5,G4 1,E4 3,'+
     'D5 2,D5 1,F5 1.5,D5 .5,B4 1,C5 3,E5 3,C5 1,G4 1,E4 1,G4 1.5,F4 .5,D4 1,C4 6',
-  b:'C C G C F C F C G C C C'}
+  b:'C C G C F C F C G C C C'},
+ {n:'Joy to the World',bpm:104,bar:4,
+  m:'C5 1,B4 .75,A4 .25,G4 1.5,F4 .5,E4 1,D4 1,C4 1.5,G4 .5,A4 1.5,A4 .5,B4 1.5,B4 .5,C5 3,'+
+    'C5 .5,C5 .5,B4 .5,A4 .5,G4 .5,G4 .75,F4 .25,E4 .5,C5 .5,C5 .5,B4 .5,A4 .5,G4 .5,G4 .75,F4 .25,E4 .5,'+
+    'E4 .5,E4 .5,E4 .5,E4 .5,E4 .25,F4 .25,G4 1.5,F4 .25,E4 .25,D4 .5,D4 .5,D4 .5,D4 .25,E4 .25,F4 1.5,E4 .25,D4 .25,'+
+    'C4 .5,C5 1,A4 .5,G4 .75,F4 .25,E4 .5,F4 .5,E4 1,D4 1,C4 3'},
+ {n:'O Come All Ye Faithful',bpm:108,bar:4,
+  m:'G4 1,G4 2,D4 1,G4 1,A4 2,D4 2,B4 1,A4 1,B4 1,C5 1,B4 2,A4 1,G4 1,G4 2,F#4 1,E4 1,F#4 1,G4 1,A4 1,B4 1,F#4 2,E4 1.5,D4 .5,D4 4,'+
+    'D5 2,C5 1,B4 1,C5 2,B4 2,A4 1,B4 1,G4 1,A4 1,F#4 1.5,E4 .5,D4 2,'+
+    'G4 1,G4 1,F#4 1,G4 1,A4 1,G4 2,D4 1,B4 1,B4 1,A4 1,B4 1,C5 1,B4 2,A4 1,B4 1,C5 1,B4 1,A4 1,G4 1,F#4 2,G4 1,C5 1,B4 2,A4 1.5,G4 .5,G4 4'},
+ {n:'Hark! The Herald Angels Sing',bpm:112,bar:4,
+  m:'D4 1,G4 1,G4 1.5,F#4 .5,G4 1,B4 1,B4 1,A4 1,D5 1,D5 1,D5 1.5,C5 .5,B4 1,A4 1,B4 2,'+
+    'D4 1,G4 1,G4 1.5,F#4 .5,G4 1,B4 1,B4 1,A4 1,D5 1,A4 1,A4 1.5,F#4 .5,F#4 1,E4 1,D4 2,'+
+    'D5 1,D5 1,D5 1,G4 1,C5 1,B4 1,B4 2,D5 1,D5 1,D5 1,G4 1,C5 1,B4 1,B4 2,'+
+    'E5 1,E5 1,E5 1,D5 1,C5 1,B4 1,C5 2,A4 1,B4 .5,C5 .5,D5 1.5,G4 .5,G4 1,A4 1,B4 2,'+
+    'E5 1.5,E5 .5,E5 1,D5 1,C5 1,B4 1,C5 2,A4 1,B4 .5,C5 .5,D5 1.5,G4 .5,G4 1,A4 1,G4 3'},
+ {n:'Good King Wenceslas',bpm:120,bar:4,
+  m:'G4 1,G4 1,G4 1,A4 1,G4 1,G4 1,D4 2,E4 1,D4 1,E4 1,F#4 1,G4 2,G4 2,'+
+    'G4 1,G4 1,G4 1,A4 1,G4 1,G4 1,D4 2,E4 1,D4 1,E4 1,F#4 1,G4 2,G4 2,'+
+    'D5 1,C5 1,B4 1,A4 1,B4 1,A4 1,G4 2,E4 1,D4 1,E4 1,F#4 1,G4 2,G4 2,'+
+    'D4 1,D4 1,E4 1,F#4 1,G4 1,G4 1,A4 2,D5 1,C5 1,B4 1,A4 1,G4 2,C5 2,G4 4',
+  b:'G G G G G G G G G G C G G D G C G'},
+ {n:'O Tannenbaum',bpm:100,bar:3,pick:1,
+  m:'G4 1,C5 .75,C5 .25,C5 1.5,D5 .5,E5 .75,E5 .25,E5 1.5,E5 .5,D5 .5,E5 .5,F5 1,B4 1,D5 1,C5 2,'+
+    'G5 .5,G5 .5,E5 .5,A5 1.5,G5 .5,G5 .5,F5 .5,F5 1.5,F5 .5,F5 .5,D5 .5,G5 1.5,F5 .5,F5 .5,E5 .5,E5 2,'+
+    'G4 1,C5 .75,C5 .25,C5 1.5,D5 .5,E5 .75,E5 .25,E5 1.5,E5 .5,D5 .5,E5 .5,F5 1,B4 1,D5 1,C5 3'}
 ];
 const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const hz=n=>{const m=n.match(/^([A-G])(#?)(\d)$/);return 440*Math.pow(2,(SEMI[m[1]]+(m[2]?1:0)+12*(+m[3]+1)-69)/12)};
 const parse=s=>s.split(',').map(t=>{const[n,d]=t.trim().split(' ');return[hz(n),+d]});
-for(const s of SONGS){s.notes=parse(s.m);s.bass=s.b.split(' ').map(r=>hz(r+'2'))}
+for(const s of SONGS){s.notes=parse(s.m);s.bass=s.b?s.b.split(' ').map(r=>hz(r+'2')):[]}
+// nasumičan redoslijed: promiješaj sve pjesme, odsviraj ih redom, pa ponovno promiješaj (bez iste pjesme dvaput zaredom)
+let queue=[];
+function pick(last){if(!queue.length){queue=SONGS.map((_,i)=>i);for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}if(queue[0]===last)queue.push(queue.shift())}return queue.shift()}
 
-let ac=null,master=null,playing=false,timer=0,si=0,ni=0,t=0,beat=0,onSong=()=>{};
+let ac=null,master=null,playing=false,timer=0,si=pick(-1),ni=0,t=0,beat=0,onSong=()=>{};
 function setup(){
   ac=new (window.AudioContext||window.webkitAudioContext)();
   master=ac.createGain();master.gain.value=0;
@@ -60,7 +90,7 @@ function schedule(){
   while(t<ahead){
     const s=SONGS[si],spb=60/s.bpm;
     if(ni>=s.notes.length){ // pauza pa sljedeća pjesma
-      t+=2.2;si=(si+1)%SONGS.length;ni=0;beat=0;onSong(SONGS[si].n);continue;
+      t+=2.2;si=pick(si);ni=0;beat=0;onSong(SONGS[si].n);continue;
     }
     const[f,d]=s.notes[ni];
     chime(f,t,d*spb,.22);
@@ -84,12 +114,15 @@ function stop(){
     setTimeout(()=>{if(!playing){ac.suspend();t=0;ni=0;beat=0}},700)}
 }
 
+function skip(){if(!playing)return;master.gain.cancelScheduledValues(ac.currentTime);master.gain.setValueAtTime(0,ac.currentTime);master.gain.setTargetAtTime(.55,ac.currentTime+.25,.2);
+  si=pick(si);ni=0;beat=0;t=ac.currentTime+.3;onSong(SONGS[si].n)}
 // gumb
-const btn=document.getElementById('music'),lbl=document.getElementById('musicName');
+const btn=document.getElementById('music'),lbl=document.getElementById('musicName'),nextB=document.getElementById('musicNext');
+nextB.addEventListener('click',skip);
 const KEY='advent-glazba';
 const save=v=>{try{localStorage.setItem(KEY,v)}catch(e){}};
 onSong=n=>{lbl.textContent=n};
-function ui(){btn.setAttribute('aria-pressed',playing);btn.querySelector('.mi').textContent=playing?'❚❚':'♪';lbl.hidden=!playing}
+function ui(){btn.setAttribute('aria-pressed',playing);btn.querySelector('.mi').textContent=playing?'❚❚':'♪';lbl.hidden=!playing;nextB.hidden=!playing}
 btn.addEventListener('click',()=>{playing?stop():start();save(playing?'1':'0');ui()});
 // ako je korisnik prošli put ostavio glazbu upaljenu, kreni na prvi dodir stranice
 let pref=null;try{pref=localStorage.getItem(KEY)}catch(e){}

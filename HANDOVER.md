@@ -18,7 +18,7 @@ Ovo je interaktivna karta Adventa u Zagrebu 2026. (28. 11. 2026. – 7. 1. 2027.
 - **„Što je na dan…“:** datum, gumb „Danas“ i satnica događanja tog dana.
 - **Panel s detaljima:** opis, termini, cjenik, gumb „Upute do lokacije“ (Google Maps, pješice) i „Podijeli“. Na mobitelu se otvara kao donja ploča preko karte. Svaka lokacija ima poveznicu `#id` (npr. `/#fuliranje`), a Esc zatvara panel.
 - **Adventski vijenac u zaglavlju** sa zagrebačkim motivima: licitarska srca, šestinski kišobrani i vrpca u bojama krova sv. Marka. Svake adventske nedjelje (29. 11., 6., 13. i 20. 12.) upali se jedna crvena svijeća. Na Božić zasvijetle lampice i zvijezda na boru u sredini.
-- **Božićna glazba (gumb „Glazba“):** Jingle Bells, Deck the Halls, We Wish You a Merry Christmas i Tiha noć. Sve su skladbe javno dobro, a zvuk glazbene kutije i praporaca sintetizira se u pregledniku (Web Audio), pa nema audio datoteka ni licenci. Glazba svira tek na klik. Ako ju je korisnik ostavio upaljenu, kreće na prvi dodir stranice.
+- **Božićna glazba (gumb „Glazba“):** devet pjesama nasumičnim redom (Jingle Bells, Deck the Halls, We Wish You a Merry Christmas, Tiha noć, Joy to the World, O Come All Ye Faithful, Hark! The Herald Angels Sing, Good King Wenceslas, O Tannenbaum), uz gumb ⏭ za sljedeću. Sve su skladbe javno dobro, a zvuk glazbene kutije i praporaca sintetizira se u pregledniku (Web Audio), pa nema audio datoteka ni licenci. Glazba svira tek na klik. Ako ju je korisnik ostavio upaljenu, kreće na prvi dodir stranice.
 - **Ugođaj:** snijeg, girlanda i odbrojavanje do Božića. Uz `prefers-reduced-motion` nema animacija.
 - **Pregled drugog dana:** `?dan=2026-12-25` u adresi glumi zadani datum (vijenac, odbrojavanje, „Danas“).
 

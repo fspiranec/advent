@@ -227,8 +227,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const tkey=t=>t=='podne'?'12:00':/^\d/.test(t)?t.padStart(5,'0'):'99'+t;
 function fmt(d){const[y,m,dd]=d.split('-');return `${+dd}. ${+m}.`}
 let lastK=0;
+let lastV=[];
 function renderMap(v=visible()){
-  const ids=new Set(v.map(l=>l.id)),K=vb.w/(svg.clientWidth||800);lastK=K;
+  lastV=v;const ids=new Set(v.map(l=>l.id)),K=vb.w/(svg.clientWidth||800);lastK=K;
   let b='';
   for(const l of L){
     const[x,y]=P(l.la,l.lo),act=ids.has(l.id),s=sel==l.id,col=CATS[l.c].c;
@@ -246,8 +247,18 @@ function renderMap(v=visible()){
       if(!placed.some(p=>box[0]<p[2]&&box[2]>p[0]&&box[1]<p[3]&&box[3]>p[1])&&!L.some(o=>{const[ox,oy]=P(o.la,o.lo);return ox>box[0]-6*K&&ox<box[2]+6*K&&oy>box[1]-6*K&&oy<box[3]+6*K})){ok=[x+dx,y+dy,a,box];break}}
     if(ok||sel==l.id){if(!ok)ok=[x+12*K,y+5*K,'start',[0,0,0,0]];placed.push(ok[3]);b+=`<text class="lbl" x="${ok[0]}" y="${ok[1]}" text-anchor="${ok[2]}" data-zoomlbl>${esc(t)}</text>`}}
   document.getElementById('bulbs').innerHTML=b;
-  scaleLabels();
+  scaleLabels();edges();
 }
+// strelice uz rub karte za aktivne lokacije koje su izvan prikaza (npr. Kvatrić)
+function edges(){const box=document.getElementById('edges'),cw=svg.clientWidth,ch=svg.clientHeight;if(!cw)return;
+  const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2,pad=8*vb.w/cw,used=[];let h='';
+  for(const l of lastV){const[x,y]=P(l.la,l.lo);if(x>vb.x+pad&&x<vb.x+vb.w-pad&&y>vb.y+pad&&y<vb.y+vb.h-pad)continue;
+    const dx=x-cx,dy=y-cy,s=Math.min(Math.abs((vb.w/2)/(dx||1e-9)),Math.abs((vb.h/2)/(dy||1e-9)));
+    let px=(cx+dx*s-vb.x)/vb.w*cw,py=(cy+dy*s-vb.y)/vb.h*ch;px=Math.max(70,Math.min(cw-70,px));py=Math.max(70,Math.min(ch-26,py));
+    if(used.some(u=>Math.abs(u[0]-px)<120&&Math.abs(u[1]-py)<34))continue;used.push([px,py]);
+    const ang=Math.atan2(dy,dx)*180/Math.PI,nm=l.n.includes(' – ')?l.n.split(' – ')[1]:l.n;
+    h+=`<button class="edge" data-id="${l.id}" style="left:${px}px;top:${py}px" title="${esc(l.n)}"><i style="background:${CATS[l.c].c}"></i>${esc(nm)}<b style="transform:rotate(${ang.toFixed(0)}deg)">➜</b></button>`}
+  box.innerHTML=h}
 function render(){
   const v=visible();renderMap(v);
   const hint=(day||on.size<Object.keys(CATS).length||q)&&v.length<L.length?`<li class="lhint"><span>Prikazano ${v.length} od ${L.length} lokacija${day?' za '+fmt(day):''}</span><button id="showall">Prikaži sve</button></li>`:'';
@@ -288,13 +299,13 @@ function show(id){
 function hide(){const d=document.getElementById('detail');if(d.hidden)return;sel=null;d.hidden=true;history.replaceState(null,'',location.pathname+location.search);render()}
 // pan/zoom
 const vb={x:0,y:0,w:W,h:H};
-let rq=0;function setVB(){svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);if(!rq)rq=requestAnimationFrame(()=>{rq=0;if(window.__r&&Math.abs(vb.w/(svg.clientWidth||800)-lastK)>1e-6)renderMap()})}
+let rq=0;function setVB(){svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);if(!rq)rq=requestAnimationFrame(()=>{rq=0;if(!window.__r)return;if(Math.abs(vb.w/(svg.clientWidth||800)-lastK)>1e-6)renderMap();else edges()})}
 function scaleLabels(){const k=vb.w/(svg.clientWidth||800);svg.style.setProperty('--k',k);
   for(const t of svg.querySelectorAll('.lbl,.sname,.area,.lmname'))t.style.fontSize=(t.classList.contains('area')?16:t.classList.contains('sname')?11:t.classList.contains('lmname')?11:13)*k+'px';
   for(const t of svg.querySelectorAll('.lmname')){t.style.strokeWidth=3*k+'px';t.style.display=k>1.05?'none':''}
   for(const t of svg.querySelectorAll('.lbl'))t.style.strokeWidth=4*k+'px';}
 function zoom(f,cx=vb.x+vb.w/2,cy=vb.y+vb.h/2){const nw=Math.min(W*1.4,Math.max(160,vb.w*f));const r=nw/vb.w;vb.x=cx-(cx-vb.x)*r;vb.y=cy-(cy-vb.y)*r;vb.w=nw;vb.h*=r;setVB()}
-function fit(){const a=svg.clientWidth/svg.clientHeight||1.4;
+function fit(){if(!svg.clientWidth||!svg.clientHeight)return;const a=svg.clientWidth/svg.clientHeight;
   // centar na jezgru (Gornji grad – Tomislavac)
   const narrow=a<1;
   const[x1,y1]=narrow?P(45.8170,15.9690):P(45.8192,15.9640),[x2,y2]=narrow?P(45.8050,15.9835):P(45.8035,15.9870);let w=x2-x1,h=y2-y1;
@@ -310,6 +321,7 @@ const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=0;if(!ptrs.size)svg.c
   if(e.type=='pointerup'&&moved<6){const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-id]');if(t)show(t.dataset.id)}};
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 svg.addEventListener('keydown',e=>{const t=e.target.closest('[data-id]');if(t&&(e.key=='Enter'||e.key==' ')){e.preventDefault();show(t.dataset.id)}});
+document.getElementById('edges').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)show(b.dataset.id)});
 document.getElementById('zin').onclick=()=>zoom(1/1.4);document.getElementById('zout').onclick=()=>zoom(1.4);document.getElementById('zre').onclick=fit;
 // kontrole
 document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;const k=b.dataset.cat,all=on.size==Object.keys(CATS).length;
@@ -331,8 +343,8 @@ const step=n=>{const d=new Date(day||today);d.setDate(d.getDate()+n);setDay(iso(
 document.getElementById('prev').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);
 document.getElementById('all').onclick=()=>setDay(null);
 document.getElementById('tod').onclick=()=>setDay(today>='2026-11-25'&&today<='2027-01-10'?today:'2026-11-28');
-fit();fit.done=1;
-new ResizeObserver(()=>{if(!fit.done){fit();fit.done=1}else{vb.h=vb.w*svg.clientHeight/svg.clientWidth;setVB()}}).observe(svg);
+if(svg.clientWidth&&svg.clientHeight){fit();fit.done=1}
+new ResizeObserver(()=>{if(!svg.clientWidth||!svg.clientHeight)return;if(!fit.done){fit();fit.done=1}else{vb.h=vb.w*svg.clientHeight/svg.clientWidth;setVB()}}).observe(svg);
 // girlanda
 {const gs=document.getElementById('garland');const draw=()=>{const W2=gs.clientWidth,n=Math.max(8,Math.round(W2/56));const cols=['#ffc65c','#e0465a','#7df0c8','#8fd3ff','#ffc65c'];
  let d=`<path d="M0,8 ${Array.from({length:n},(_,i)=>{const x0=i*W2/n,x1=(i+1)*W2/n;return `Q${(x0+x1)/2},34 ${x1},8`}).join(' ')}" fill="none" stroke="#2f5d4f" stroke-width="2"/>`;
