@@ -132,13 +132,13 @@ header{align-items:center}
 /* odabir dana: Danas / Svi dani kao segmentirana kontrola */
 .day input{flex:1 1 150px}
 .seg{display:flex;margin-top:8px;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:100%}
-.seg button{flex:1;font:inherit;font-size:15px;color:var(--mut);background:var(--bg);border:0;min-height:40px;cursor:pointer}
+.seg button{flex:1;font:inherit;font-size:14px;padding:0 4px;white-space:nowrap;color:var(--mut);background:var(--bg);border:0;min-height:40px;cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed=true]{color:var(--bg);background:var(--gold);font-weight:700}
 
 .note{transition:opacity .6s}.note.gone{opacity:0;pointer-events:none}
 .lhint{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 10px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
-.list .lhint button{font:inherit;font-size:14px;font-weight:500;color:var(--gold);background:none;border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 10px;cursor:pointer;white-space:nowrap}
+.list .lhint button{display:inline-flex;align-items:center;width:auto;flex:none;box-sizing:border-box;font:inherit;font-size:14px;font-weight:500;color:var(--gold);background:none;border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 10px;cursor:pointer;white-space:nowrap}
 
 #edges{position:absolute;inset:0;pointer-events:none;z-index:2}
 .edge{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;display:inline-flex;align-items:center;gap:6px;font:500 13px Figtree,sans-serif;color:var(--ink);background:#0a1d17e6;border:1px solid var(--line);border-radius:999px;min-height:32px;padding:0 10px;cursor:pointer;white-space:nowrap;max-width:200px}
@@ -148,3 +148,7 @@ header{align-items:center}
 
 .mnext{padding:0;width:44px;justify-content:center;font-size:15px;color:var(--gold)}
 .mnext[hidden]{display:none}
+
+.dhead{margin:12px 0 0;padding-top:8px;border-top:1px solid var(--line);color:var(--ink);font-weight:700;font-size:14px}
+.dhead:first-of-type{border-top:0}
+#dayout{max-height:52vh;overflow:auto;overscroll-behavior:contain}

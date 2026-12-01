@@ -212,8 +212,12 @@ g+=`<g id="bulbs"></g>`;
 svg.innerHTML=g;
 
 // stanje
-const on=new Set(Object.keys(CATS));let day=null,sel=null,q='';
-const today=iso(NOW);
+const on=new Set(Object.keys(CATS));let day=null,day2=null,mode='all',sel=null,q='';
+// odabrani dani: day (početak) .. day2 (kraj, ili isti dan)
+const addD=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return iso(x)};
+const days=()=>{if(!day)return[];const r=[];for(let d=day;d<=(day2||day);d=addD(d,1))r.push(d);return r};
+const rangeTxt=()=>!day?'':!day2||day2==day?fmt(day):day.slice(5,7)==day2.slice(5,7)?`${+day.slice(8)}. – ${fmt(day2)}`:`${fmt(day)} – ${fmt(day2)}`;
+const today=iso(NOW),todayIn=today>='2026-11-25'&&today<='2027-01-10'?today:'2026-11-28';
 const dIn=document.getElementById('date');
 function evOn(l,d){
   const r=l.e.filter(e=>e[1]?(d>=e[0]&&d<=e[1]):e[0]==d);
@@ -221,7 +225,7 @@ function evOn(l,d){
   return r;
 }
 function visible(){
-  return L.filter(l=>on.has(l.c)&&(!day||evOn(l,day).length)&&(!q||(l.n+' '+l.w+' '+l.e.map(e=>e[3]).join(' ')+' '+(l.g||[]).map(r=>r[0]).join(' ')).toLowerCase().includes(q)));
+  return L.filter(l=>on.has(l.c)&&(!day||days().some(d=>evOn(l,d).length))&&(!q||(l.n+' '+l.w+' '+l.e.map(e=>e[3]).join(' ')+' '+(l.g||[]).map(r=>r[0]).join(' ')).toLowerCase().includes(q)));
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tkey=t=>t=='podne'?'12:00':/^\d/.test(t)?t.padStart(5,'0'):'99'+t;
@@ -261,18 +265,23 @@ function edges(){const box=document.getElementById('edges'),cw=svg.clientWidth,c
   box.innerHTML=h}
 function render(){
   const v=visible();renderMap(v);
-  const hint=(day||on.size<Object.keys(CATS).length||q)&&v.length<L.length?`<li class="lhint"><span>Prikazano ${v.length} od ${L.length} lokacija${day?' za '+fmt(day):''}</span><button id="showall">Prikaži sve</button></li>`:'';
+  const hint=(day||on.size<Object.keys(CATS).length||q)&&v.length<L.length?`<li class="lhint"><span>Prikazano ${v.length} od ${L.length} lokacija${day?' za '+rangeTxt():''}</span><button id="showall">Prikaži sve</button></li>`:'';
   document.getElementById('list').innerHTML=hint+(v.length?v.map(l=>{
-    const ev=day?evOn(l,day).map(e=>`${e[2]?e[2]+' ':''}${e[3]}`).join(' · '):l.w;
+    let ev=l.w;
+    if(day&&!day2)ev=evOn(l,day).map(e=>`${e[2]?e[2]+' ':''}${e[3]}`).join(' · ');
+    else if(day){const ds=days(),one=ds.flatMap(d=>evOn(l,d).filter(e=>!e[4]&&!(e[0]==='')).map(e=>`${fmt(d)} ${e[2]?e[2]+' ':''}${e[3]}`));
+      ev=one.length?one.slice(0,3).join(' · ')+(one.length>3?` · +${one.length-3}`:''):[...new Set(ds.flatMap(d=>evOn(l,d).map(e=>(e[2]&&e[0]===''?e[2]+' ':'')+e[3])))].join(' · ')}
     return `<li><button data-id="${l.id}"><span class="dot" style="background:${CATS[l.c].c}"></span><span><b>${esc(l.n)}</b>${l.g?'<span class="tag">cjenik</span>':''}<small>${esc(ev)}</small></span></button></li>`}).join('')
     :'<li class="mut" style="padding:10px 0">Nema lokacija za odabrane filtre.</li>');
   const out=document.getElementById('dayout');
-  if(day){const sp=v.flatMap(l=>evOn(l,day).filter(e=>!e[4]&&e[2]).map(e=>[e[2],e[3],l.n])).sort((a,b)=>tkey(a[0]).localeCompare(tkey(b[0])));
-    out.innerHTML=`<b style="color:var(--ink)">${fmt(day)}</b>${day==today?'<span class="today">danas</span>':''} – ${v.length} aktivnih lokacija`+(sp.length?sp.map(e=>`<div class="ev"><time>${esc(e[0])}</time><span>${esc(e[1])}<br><span class="mut">${esc(e[2])}</span></span></div>`).join(''):'<br>Nema posebnih događanja s točnim satom; kućice i instalacije rade.');}
+  if(day){const multi=day2&&day2!=day;let h='';
+    for(const d of days()){const sp=v.flatMap(l=>evOn(l,d).filter(e=>!e[4]&&e[2]).map(e=>[e[2],e[3],l.n])).sort((a,b)=>tkey(a[0]).localeCompare(tkey(b[0])));
+      if(multi&&sp.length)h+=`<div class="dhead">${['Nedjelja','Ponedjeljak','Utorak','Srijeda','Četvrtak','Petak','Subota'][new Date(d+'T12:00').getDay()]}, ${fmt(d)}${d==today?'<span class="today">danas</span>':''}</div>`;
+      h+=sp.map(e=>`<div class="ev"><time>${esc(e[0])}</time><span>${esc(e[1])}<br><span class="mut">${esc(e[2])}</span></span></div>`).join('')}
+    out.innerHTML=`<b style="color:var(--ink)">${rangeTxt()}</b>${!multi&&day==today?'<span class="today">danas</span>':''} – ${v.length} aktivnih lokacija`+(h||'<br>Nema posebnih događanja s točnim satom; kućice i instalacije rade.');}
   else out.textContent='Prikazane su sve lokacije. Odaberi datum za program tog dana.';
   document.getElementById('chips').innerHTML=Object.entries(CATS).map(([k,c])=>`<button class="chip" data-cat="${k}" aria-pressed="${on.has(k)}"><i style="background:${c.c}"></i>${c.n}</button>`).join('');
-  document.getElementById('tod').setAttribute('aria-pressed',day==today);
-  document.getElementById('all').setAttribute('aria-pressed',!day);
+  for(const b of document.querySelectorAll('.seg [data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode==mode);
 }
 function menu(g){return `<table class="menu">${g.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>`}
 document.getElementById('gastro').innerHTML=L.filter(l=>l.g).map(l=>`<details class="gz"><summary>${esc(l.n)} <span class="mut" style="font:14px Figtree,sans-serif">${l.g.length} stavki</span></summary>${menu(l.g)}</details>`).join('');
@@ -326,7 +335,7 @@ document.getElementById('zin').onclick=()=>zoom(1/1.4);document.getElementById('
 // kontrole
 document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;const k=b.dataset.cat,all=on.size==Object.keys(CATS).length;
   if(all){on.clear();on.add(k)}else if(on.has(k)){on.delete(k);if(!on.size)Object.keys(CATS).forEach(c=>on.add(c))}else on.add(k);render()});
-document.getElementById('list').addEventListener('click',e=>{if(e.target.closest('#showall')){day=null;dIn.value='';q='';document.getElementById('search').value='';Object.keys(CATS).forEach(c=>on.add(c));render();return}const b=e.target.closest('[data-id]');if(b)show(b.dataset.id)});
+document.getElementById('list').addEventListener('click',e=>{if(e.target.closest('#showall')){day=day2=null;mode='all';dIn.value='';q='';document.getElementById('search').value='';Object.keys(CATS).forEach(c=>on.add(c));render();return}const b=e.target.closest('[data-id]');if(b)show(b.dataset.id)});
 // napomena o shematskom prikazu nestaje nakon prvog dodira karte ili 8 s
 {const n=document.querySelector('.note'),go=()=>n.classList.add('gone');svg.addEventListener('pointerdown',go,{once:true});svg.addEventListener('wheel',go,{once:true});setTimeout(go,8000)}
 document.getElementById('detail').addEventListener('click',async e=>{
@@ -337,12 +346,21 @@ document.getElementById('detail').addEventListener('click',async e=>{
 addEventListener('keydown',e=>{if(e.key=='Escape')hide()});
 addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(L.some(l=>l.id==id))show(id);else hide()});
 document.getElementById('search').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
-const setDay=d=>{day=d;dIn.value=d||'';render()};
+const setDay=d=>{day=d;day2=null;mode=!d?'all':d==todayIn?'today':null;dIn.value=d||'';render()};
 dIn.addEventListener('change',()=>setDay(dIn.value||null));
 const step=n=>{const d=new Date(day||today);d.setDate(d.getDate()+n);setDay(iso(d))};
 document.getElementById('prev').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);
-document.getElementById('all').onclick=()=>setDay(null);
-document.getElementById('tod').onclick=()=>setDay(today>='2026-11-25'&&today<='2027-01-10'?today:'2026-11-28');
+// predefinirani rasponi (računaju se od danas; izvan sezone od 28. 11.)
+const clampD=d=>d<'2026-11-25'?'2026-11-25':d>'2027-01-10'?'2027-01-10':d;
+function setMode(m){const t=todayIn,wd=new Date(t+'T12:00').getDay();
+  if(m=='all'){setDay(null);return}
+  if(m=='today'){setDay(t);return}
+  let a=t,b=t;
+  if(m=='3')b=addD(t,2);
+  if(m=='wknd'){if(wd==0){a=b=t}else if(wd==6){b=addD(t,1)}else{a=addD(t,6-wd);b=addD(a,1)}}
+  if(m=='week')b=addD(t,wd==0?0:7-wd);
+  day=clampD(a);day2=clampD(b);mode=m;dIn.value=day;render()}
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode)});
 if(svg.clientWidth&&svg.clientHeight){fit();fit.done=1}
 new ResizeObserver(()=>{if(!svg.clientWidth||!svg.clientHeight)return;if(!fit.done){fit();fit.done=1}else{vb.h=vb.w*svg.clientHeight/svg.clientWidth;setVB()}}).observe(svg);
 // girlanda
