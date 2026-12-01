@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karta Adventa Zagreb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;700&display=swap">
+<style>
+/*
+VOICE: festive but useful, like a good city guide handed out at the tram stop.
+IDEA: a lit-up night map of the centre, where every Advent spot is a glowing bulb on a garland.
+PICTURE: the hand-drawn SVG map of Donji and Gornji grad, with the Green Horseshoe and the Upper Town as shapes.
+COLOUR and TYPE: pine night #0f2a22, warm bulb gold #ffc65c, cranberry #e0465a; Young Serif titles + Figtree.
+LAYOUT: map large on the left, a list/day planner on the right; stacks under 900px.
+*/
+:root{color-scheme:dark;--bg:#0c231c;--bg2:#12322a;--ink:#f6efe1;--mut:#b8c7bd;--gold:#ffc65c;--red:#e0465a;--line:#2a5144;--street:#3d6a5b;--park:#164036}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;margin:0;line-height:1.08;text-wrap:balance}
+a{color:var(--gold)}
+header{padding:22px max(3vw,16px) 12px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(30px,4.4vw,46px)}
+header p{margin:4px 0 0;color:var(--mut)}
+.wrap{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;padding:0 max(3vw,16px) 24px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:relative;background:#0a1d17;border:1px solid var(--line);border-radius:14px;overflow:hidden;height:min(74vh,720px);min-height:420px;touch-action:none}
+.mapbox svg{width:100%;height:100%;display:block;cursor:grab}
+.mapbox svg.drag{cursor:grabbing}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button,.chip,.day button{font:inherit;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;cursor:pointer}
+.zoom button{font-size:22px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.note{position:absolute;left:10px;bottom:8px;font-size:13px;color:var(--mut);background:#0a1d17cc;padding:2px 8px;border-radius:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:0 12px;font-size:15px}
+.chip i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=false]{opacity:.45}
+.side{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.day{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.day input{font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px;color-scheme:dark}
+.day button{padding:0 12px}
+#search{width:100%;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;margin-bottom:10px}
+.list{list-style:none;margin:0;padding:0;max-height:46vh;overflow:auto}
+.list li button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;width:100%;padding:9px 6px;border-bottom:1px solid var(--line);cursor:pointer}
+.list li button:hover,.list li button:focus-visible{background:#ffffff0d}
+.list b{font-weight:500}.list small{display:block;color:var(--mut);font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%;margin-top:6px}
+.ev{display:grid;grid-template-columns:58px minmax(0,1fr);gap:4px 10px;margin:8px 0 0}
+.ev time{color:var(--gold);white-space:nowrap;font-weight:700}
+#detail h2{font-size:26px;margin-bottom:4px}
+#detail .meta{color:var(--mut);font-size:14px}
+#detail ul{padding-left:18px;margin:8px 0}
+#detail .menu{display:block;max-height:42vh;overflow:auto}
+.close{float:right;background:none;border:0;color:var(--mut);font-size:24px;min-width:44px;min-height:44px;cursor:pointer}
+.band{padding:8px max(3vw,16px) 36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.band h2{font-size:24px;margin-bottom:8px}
+.band ul{margin:0;padding-left:18px}.band li{margin:4px 0}
+.mut{color:var(--mut);font-size:14px}
+.bulb{transition:r .2s}
+.lbl{font:500 13px Figtree,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#0a1d17;stroke-width:4px;pointer-events:none}
+.street{fill:none;stroke:var(--street);stroke-linecap:round;stroke-linejoin:round}
+.sname{font:italic 12px Figtree,sans-serif;fill:#7fa595;pointer-events:none}
+
+.lmname{font:600 11px Figtree,sans-serif;fill:#f3e6c8;paint-order:stroke;stroke:#0a1d17;stroke-width:3px;pointer-events:none}
+.hut{cursor:pointer}
+.area{font:15px "Young Serif",serif;fill:#6f978a;letter-spacing:.5px;pointer-events:none}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.garland{display:block;width:100%;height:46px}
+.garland .b{animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+header{position:relative}
+.count{display:inline-flex;align-items:baseline;gap:8px;background:var(--red);color:#fff;border-radius:999px;padding:6px 16px;font-weight:500;white-space:nowrap}
+.count b{font:24px "Young Serif",serif}
+.menu{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.menu td{padding:5px 0;border-bottom:1px dashed var(--line);vertical-align:top}
+.menu td:last-child{text-align:right;white-space:nowrap;color:var(--gold);padding-left:12px}
+details.gz{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:10px}
+details.gz summary{cursor:pointer;font:20px "Young Serif",serif;min-height:32px}
+.tag{font-size:12px;color:var(--bg);background:var(--gold);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0 4px}
+.prices div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.prices b{display:block;font:24px "Young Serif",serif;color:var(--gold);white-space:nowrap}
+.prices span{font-size:14px;color:var(--mut)}
+@keyframes tw{0%,100%{opacity:.35}50%{opacity:.8}}
+.glow{animation:tw 3s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.glow,.garland .b{animation:none}#snow{display:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<svg class="garland" id="garland" aria-hidden="true" preserveAspectRatio="none"></svg>
+<header>
+  <div>
+    <h1>Advent u Zagrebu 2026 – karta</h1>
+    <p>28. studenoga 2026. – 7. siječnja 2027. · zagrijavanje od 25. 11. · ulaz na sve lokacije besplatan</p>
+  </div>
+  <div class="count" id="count"></div>
+</header>
+
+<div class="wrap">
+  <div>
+    <div class="chips" id="chips"></div>
+    <div class="mapbox" id="mapbox">
+      <svg id="map" role="img" aria-label="Shematska karta centra Zagreba s adventskim lokacijama"></svg>
+      <div class="zoom"><button id="zin" aria-label="Povećaj">+</button><button id="zout" aria-label="Smanji">−</button><button id="zre" aria-label="Vrati prikaz" style="font-size:15px">⟲</button></div>
+      <div class="note">Shematski prikaz, položaji su približni</div>
+    </div>
+  </div>
+
+  <aside class="side">
+    <div class="panel" id="detail" hidden></div>
+    <div class="panel">
+      <h3 style="font-size:20px;margin-bottom:8px">Što je na dan…</h3>
+      <div class="day">
+        <input type="date" id="date" min="2026-11-25" max="2027-01-10" aria-label="Odaberi datum">
+        <button id="prev" aria-label="Dan ranije">‹</button><button id="next" aria-label="Dan kasnije">›</button>
+        <button id="all">Sve lokacije</button>
+      </div>
+      <div id="dayout" class="mut" style="margin-top:8px"></div>
+    </div>
+    <div class="panel">
+      <input id="search" type="search" placeholder="Traži lokaciju ili događaj…" aria-label="Traži">
+      <ul class="list" id="list"></ul>
+    </div>
+  </aside>
+</div>
+
+<section class="band" style="display:block;padding-bottom:8px">
+  <h2 style="font-size:clamp(26px,3vw,34px);margin-bottom:6px">Što se jede i pije – cijene 2026.</h2>
+  <p class="mut" style="margin:0">Cijene s terenskih obilazaka novinara 28.–30. 11. 2026. Zagreb nema propisane najviše cijene. Za Zrinjevac, Ledeni park, Gornji grad i Kvatrić cjenici još nisu objavljeni.</p>
+  <div class="prices">
+    <div><b>3,50–4 €</b><span>kuhano vino</span></div>
+    <div><b>5–6,50 €</b><span>klasične fritule</span></div>
+    <div><b>10–11 €</b><span>Dubai fritule</span></div>
+    <div><b>4,50–7,90 €</b><span>hot dog i kobasice</span></div>
+    <div><b>9–13,50 €</b><span>burgeri i sendviči</span></div>
+    <div><b>do 15 €</b><span>specijalne germknedle</span></div>
+  </div>
+  <div id="gastro"></div>
+</section>
+
+<section class="band">
+  <div>
+    <h2>Izvan karte</h2>
+    <ul id="outer"></ul>
+  </div>
+  <div>
+    <h2>Korisno</h2>
+    <ul>
+      <li><b>Ledeni park:</b> 4 € radnim danom 10–15:30, 5 € od 16 h i vikendom; najam klizaljki 5 €; djeca do 6 god. besplatno uz odraslu osobu.</li>
+      <li><b>Veseli božićni tramvaj:</b> 29. 11. – 7. 1., polazi s Trga bana Jelačića (ugao Praške); karta oko 5 €.</li>
+      <li><b>Vlakom:</b> HŽ najavljuje 50 % popusta vikendom; javni prijevoz se preporučuje jer je smještaj gotovo pun.</li>
+      
+      <li><b>Doček Nove godine:</b> središnji na Trgu bana Jelačića (izvođači još nisu objavljeni), te na Zrinjevcu.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Izvori</h2>
+    <p class="mut">Lokacije i satnice prema službenoj karti Adventa 2026; cijene iz medijskih obilazaka. Stanje 1. 12. 2026.</p>
+    <ul class="mut">
+      <li><a href="https://www.adventzagreb.hr/hr/">Advent Zagreb – službena stranica</a> i <a href="https://www.adventzagreb.hr/documents/mape_adventa/2026.pdf">službena karta (PDF)</a></li>
+      <li><a href="https://www.index.hr/food/clanak/obisli-smo-advent-na-europskom-trgu-u-zagrebu-evo-velikog-pregleda-ponude-i-cijena/2862641.aspx">Index – cijene na Europskom trgu</a></li>
+      <li><a href="https://www.index.hr/food/clanak/provjerili-smo-cijene-na-fuliranju-burgeri-do-1350-eura-fritule-do-11/2862215.aspx">Index – cijene na Fuliranju</a></li>
+      <li><a href="https://www.slowliving.hr/advent-zagreb-2026-program/">Slowliving.hr – cjeloviti vodič</a></li>
+      <li><a href="https://www.zgportal.com/zgdogadanja/advent-u-zagrebu-2026-bogat-blagdanski-program-nove-lokacije-koncerti-i-svjetlosne-instalacije/">ZGportal – vodič kroz događanja</a></li>
+      <li><a href="https://www.bengeri.com/advent-zagreb/">Bengeri – satnice, cijene, doček</a></li>
+      <li><a href="https://www.monitor.hr/vodic-kroz-advent-u-zagrebu-2026-nove-lokacije-vise-od-80-koncerata-i-popusti-na-vlak/">Monitor.hr – nove lokacije i prijevoz</a></li>
+    </ul>
+  </div>
+</section>
+
+<script>
+{
+const CATS={
+  gastro:{n:'Gastro i druženje',c:'#ffc65c'},
+  svjetlo:{n:'Svjetla i instalacije',c:'#8fd3ff'},
+  glazba:{n:'Koncerti i kultura',c:'#e0465a'},
+  djeca:{n:'Djeca i obitelj',c:'#b48cff'},
+  klizanje:{n:'Klizanje',c:'#7df0c8'}
+};
+// e: [od, do (ili null), vrijeme, opis]; d:true = svakodnevno u rasponu
+const R=(a,b,t,x)=>[a,b,t,x,1];
+const many=(ds,t,x)=>ds.map(d=>[d,0,t,x]);
+const D=s=>s.split(',').map(x=>{const[d,m]=x.trim().split('.');return (m=='1'?'2027-01-':'2026-'+m.padStart(2,'0')+'-')+d.padStart(2,'0')});
+const SIMF='Adventska simfonija grada';
+const L=[
+ {id:'jelacic',n:'Baš Naš Vremeplov – Trg bana Jelačića',c:'gastro',la:45.8131,lo:15.9772,w:'Nostalgična blagdanska priča uz glazbu i hranu; dekoracija Very Merry Square. Pon–pet 11:30–24, sub–ned 10–24, Badnjak i Božić 10–24, Stara godina 10–02.',e:[R('2026-11-28','2027-01-07','','Baš Naš Vremeplov'),['2026-11-28',0,'16:30','Paljenje prve adventske svijeće (Manduševac)'],['2026-12-24',0,'11:00','Podnevne adventske melodije (Hieronimus)'],['2026-12-31',0,'navečer','Doček Nove godine – središnji gradski koncert']],
+  g:[['Kuhano vino','4 €'],['Bao bun s buncekom i drugi adventski klasici','cijene nisu objavljene']]},
+ {id:'tram',n:'Veseli božićni tramvaj',c:'djeca',la:45.8124,lo:15.9779,w:'Dva okićena tramvaja s polaskom kod Trga bana Jelačića (ugao Praške). Flash mob vožnje uz glazbu.',e:[R('2026-11-29','2027-01-07','','Vožnje veselog tramvaja'),...many(D('3.12,4.12,9.12,10.12,17.12,18.12,21.12'),'17:20','Flash mob u tramvaju'),...many(D('5.12,12.12,19.12'),'11:00','Flash mob u tramvaju')]},
+ {id:'bakovic',n:'Prolaz sestara Baković',c:'glazba',la:45.8127,lo:15.9790,w:'Zagrebačke adventske razglednice – kratki glazbeni prizori u prolazu.',e:many(D('8.12,10.12,16.12,23.12'),'16:00','Zagrebačke adventske razglednice')},
+ {id:'zrinjevac',n:'Advent na Zrinjevcu',c:'gastro',la:45.8101,lo:15.9780,w:'„Božić ispisan stihovima”: 25.000 lampica, poezija uz staze, koncerti na paviljonu, 12 ugostiteljskih i 20 trgovačkih kućica. Pon–čet 12–23, pet 12–24, sub 10–24, ned 10–23; Badnjak 10–17, Božić 17–23, Stara godina 10–01, Nova godina 17–23.',e:[R('2026-11-28','2027-01-07','','Kućice i program na paviljonu'),['2026-11-28',0,'19:45','Paljenje 25.000 lampica'],['2026-12-13',0,'16–19','Besplatni plesni program'],['2026-12-31',0,'11:00','Podnevni doček uz DJ Susï'],['2026-12-31',0,'20:00','Doček: Drifters ZG Band i DJ Idris']],wk:{5:['petkom','Adventski plesnjak s Radio Sljemenom'],6:['podne','Klasika u podne']}},
+ {id:'palace',n:'Hotel Palace',c:'svjetlo',la:45.8073,lo:15.9792,w:'Ho-Ho-Hoteli: blagdansko uređenje hotela, Strossmayerov trg 10.',e:[R('2026-11-28','2027-01-07','','Blagdanski hotel')]},
+ {id:'fuliranje',n:'Fuliranje – Strossmayerov trg',c:'gastro',la:45.8078,lo:15.9781,w:'Kultna gastro-glazbena lokacija s chef kućicama i kasnim izlascima.',e:[R('2026-11-28','2027-01-07','','Fuliranje')],
+  g:[['Fritule klasične','6,50 €'],['Fritule specijalne (speculoos, višnja, mango…)','8 €'],['Fritule tiramisu','9 €'],['Dubai fritule','11 €'],['Sendvič sa sarmom','9,50 €'],['Sendvič s pašticadom','12 €'],['Sendvič sa zagrebačkim odreskom','12 €'],['Buncek sendviči','9,50–11 €'],['Hrenovka','7,50 €'],['Kranjska sa sirom / debrecinka / bavarska','7,90 €'],['Burgeri (Pažanin)','9–10 €'],['Peka burger','13,50 €'],['Burger od kozica','12 €'],['Juneći obrazi s pireom','13 €'],['Sendvič s pohanom hobotnicom','13 €'],['Porchetta','11 €'],['Gyoza','8 €'],['Cimet rolice','8 €'],['Kuhano vino 2,5 dl','3,90–4 €'],['Kuhani gin / punč','5 €'],['Bombardino','4 €'],['Pivo 0,5 l','4,60 €'],['Sokovi','3,30 €'],['Voda 0,5 l','3 €']]},
+ {id:'tomislav',n:'Ledeni park – Trg kralja Tomislava',c:'klizanje',la:45.8057,lo:15.9781,w:'1.500 m² leda oko fontane ispred Umjetničkog paviljona; termin traje 60 min. 4 € (10–15:30 radnim danom), 5 € kasnije i vikendom; najam klizaljki ili guralice 5 €; djeca do 6 god. besplatno.',e:[R('2026-11-28','2027-01-07','','Klizanje'),['2026-11-28',0,'18:30','Otvorenje: „Orašar u Kraljevstvu sladoleda”']]},
+ {id:'esplanade',n:'Fooling Around – Esplanade',c:'gastro',la:45.8050,lo:15.9760,w:'Terasa Oleander, Mihanovićeva 1: hrana, glazba, božićni disko. Pon–pet 12–23, sub–ned 11–23; Božić 17–24, Sv. Stjepan 12–24, Stara godina 12–24, Nova godina zatvoreno.',e:[R('2026-11-28','2026-12-31','','Fooling Around')]},
+ {id:'europski',n:'EU Advent – Europski trg',c:'gastro',la:45.8131,lo:15.9806,w:'Urbani božićni ritam: 16 kućica, koncerti i DJ setovi uz Ulicu Augusta Cesarca.',e:[R('2026-11-25','2027-01-07','','Kućice, koncerti i DJ setovi'),['2026-11-28',0,'20:00','Službeno otvorenje: Soma Kolektiv']],
+  g:[['Kod bake Vilme – fritule','5 / 6 / 7 €'],['Kod bake Vilme – kuhano vino','3,50 €'],['Kod bake Vilme – topla čokolada','4–5 €'],['Miss Winter – germknedla','6,50–8,50 €'],['Miss Winter – sarma mala / velika','6 / 10 €'],['Miss Winter – vafl','4 €'],['Miss Winter – kuhani gin','5 €'],['Crofna – dontule','6–8 €'],['Crofna – germkrafne','6–8 €'],['Crofna – kaiserschmarrn','7–9 €'],['Crofna – buncek u krafni (2 kom)','10 €'],['Eat Me – hot dog','4,50 €'],['Eat Me – debrecinka / kranjska','5 €'],['Eat Me – specijalni hot dog','8 €'],['Ausländer – bratwurst','6 €'],['Ausländer – currywurst, Leberkäse burger','10 €'],['Marčeta – tepa brek','7,50 €'],['Marčeta – burger s kobasicom i tartufima','13 €'],['Šmek – focaccia','8–11 €'],['Šmek – uštipci','6–7 €'],['Omertà – pizza','11–15,50 €'],['Chevap Lab – ćevapi','11–12 €'],['Saura & Co – korejska piletina','7 € (s rižom 11 €)'],['Saura & Co – mac & cheese','8–12 €'],['Lux – tjestenina u kolutu parmezana','15 €'],['Lux – istarski plata za dvoje','25 €'],['Cuban House – topli kokteli','6 €'],['Ice House – vrući rum / teranino','9,50 €']]},
+ {id:'capital',n:'Hotel Capital – Amadria Park',c:'svjetlo',la:45.8128,lo:15.9830,w:'Ho-Ho-Hoteli: blagdansko uređenje, Jurišićeva 22.',e:[R('2026-11-28','2027-01-07','','Blagdanski hotel')]},
+ {id:'petar',n:'Crkva sv. Petra apostola',c:'glazba',la:45.8146,lo:15.9880,w:'Vlaška 93 – Festival adventskih i božićnih pjesama.',e:[['2026-12-13',0,'19:30','Festivalski koncert']]},
+ {id:'kvatric',n:'Jinglingz – Kvaternikov trg',c:'gastro',la:45.8150,lo:15.9935,w:'Festival Božića u kvartu (In the Hood): hrana, glazba, radionice za djecu.',e:[R('2026-11-28','2027-01-07','','Jinglingz')]},
+ {id:'strossI',n:'Caffe de Matoš – istočni Stross',c:'gastro',la:45.8144,lo:15.9741,w:'Advent na Gornjem gradu: dvije lokacije, jedan doživljaj – slatka šetnica s toplim napitcima, radionicama i obiteljskim programom.',e:[R('2026-11-28','2027-01-07','','Caffe de Matoš')]},
+ {id:'gradec',n:'Plato Gradec',c:'gastro',la:45.8148,lo:15.9764,w:'Druga lokacija Adventa na Gornjem gradu, nakon četiri godine opet otvorena: koncerti, DJ program i pogled na grad.',e:[R('2026-11-28','2027-01-07','','Advent na Gornjem gradu')]},
+ {id:'strossZ',n:'The Great ZbiGatsby – zapadni Stross',c:'gastro',la:45.8140,lo:15.9718,w:'„Tak imam te rad” u stilu 1920-ih na zapadnom dijelu Strossmayerova šetališta.',e:[R('2026-11-28','2027-01-07','','ZbiGatsby na Strossu')]},
+ {id:'lotrscak',n:'Advent pod lanternom – Kula Lotrščak',c:'glazba',la:45.8144,lo:15.9733,w:'Paljenje plinskih svjetiljki Gornjeg grada uz pjesmu, Strossmayerovo šetalište 9.',e:many(D('2.12,3.12,4.12,9.12,10.12,11.12,16.12,17.12,18.12,23.12'),'16:30','Advent pod lanternom')},
+ {id:'gric',n:'Zimski nokturno – Park Grič',c:'svjetlo',la:45.8153,lo:15.9722,w:'Svjetlosna dekoracija u parku.',e:[R('2026-11-28','2027-01-07','','Zimski nokturno')]},
+ {id:'tomiceva',n:'Tomićeva ulica (uspinjača)',c:'glazba',la:45.8137,lo:15.9744,w:'Adventska simfonija grada uz uspinjaču.',e:[['2026-11-29',0,'19:00',SIMF]]},
+ {id:'marko',n:'Crkva sv. Marka',c:'glazba',la:45.8164,lo:15.9737,w:'Trg sv. Marka 5.',e:[['2026-12-13',0,'12:30','Glazba u Sv. Marku'],['2026-12-20',0,'12:30','Glazba u Sv. Marku'],['2026-12-20',0,'19:30','Festivalski koncert'],['2026-12-24',0,'24:00','Polnoćka']]},
+ {id:'cirilo',n:'Grkokatolička konkatedrala sv. Ćirila i Metoda',c:'glazba',la:45.8162,lo:15.9752,w:'Ćirilometodska 1 – Festival adventskih i božićnih pjesama.',e:many(D('11.12,18.12,19.12'),'19:30','Festivalski koncert')},
+ {id:'kamenita',n:'Kamenita vrata',c:'glazba',la:45.8152,lo:15.9762,w:'Adventska simfonija grada kod svetišta Kamenitih vrata.',e:many(D('4.12,11.12,18.12'),'19:00',SIMF)},
+ {id:'cravaticum',n:'Balkon Cravaticuma',c:'glazba',la:45.8156,lo:15.9767,w:'„S božićnih balkona Zagrebu”, Opatička 2 kod Kamenitih vrata.',e:[...many(D('29.11,6.12,13.12'),'17:00','Koncert s balkona'),['2026-12-23',0,'18:00','Koncert s balkona']]},
+ {id:'mgz',n:'Muzej grada Zagreba',c:'glazba',la:45.8178,lo:15.9752,w:'Opatička 20: Advent u Muzeju grada i koncerti Zagrebačkih solista.',e:[R('2026-11-26','2027-01-06','','Advent u Muzeju grada'),...many(D('3.12,6.12,10.12,13.12'),'18:00','Zagrebački solisti')]},
+ {id:'hpm',n:'Hrvatski prirodoslovni muzej',c:'djeca',la:45.8160,lo:15.9717,w:'Demetrova 1: Čarolija adventa 2026.',e:[R('2026-11-29','2027-01-03','','Čarolija adventa')]},
+ {id:'krvavi',n:'Krvavi most',c:'glazba',la:45.8143,lo:15.9773,w:'Adventska simfonija grada između Tkalčićeve i Radićeve.',e:many(D('28.11,4.12,5.12,11.12,18.12,19.12'),'19:50',SIMF)},
+ {id:'tkalca',n:'Balkon Tkalčićeva 33',c:'glazba',la:45.8160,lo:15.9773,w:'„S božićnih balkona Zagrebu”.',e:many(D('29.11,6.12,13.12'),'19:00','Koncert s balkona')},
+ {id:'opatovina',n:'Žive jaslice – Park Opatovina',c:'djeca',la:45.8152,lo:15.9783,w:'Tradicija duga 24 godine. Izvedbe u 16, 17 i 19 h.',e:[]},
+ {id:'franjo',n:'Crkva sv. Franje Asiškoga',c:'glazba',la:45.8162,lo:15.9793,w:'Kaptol 9 – Komorni zbor „Ivan Filipović”.',e:[['2026-12-29',0,'19:30','Koncert komornog zbora']]},
+ {id:'bela',n:'Mjesečev vrt – Park Bele IV.',c:'svjetlo',la:45.8160,lo:15.9805,w:'Svjetlosni vrt s pogledom na Zagreb, uz Kaptol.',e:[R('2026-11-28','2027-01-07','','Mjesečev vrt')]},
+ {id:'ribnjak',n:'Park Ribnjak',c:'djeca',la:45.8172,lo:15.9814,w:'Najslađa adventska povorka.',e:[['2026-12-05',0,'10:30','Adventska špica jazavčara']]},
+ {id:'radiceva',n:'Ulica Pavla Radića',c:'glazba',la:45.8140,lo:15.9764,w:'Božićne melodije na ulici.',e:many(D('28.11,5.12,19.12'),'19:00',SIMF)},
+ {id:'oktogon',n:'Zvona u Oktogonu',c:'svjetlo',la:45.8126,lo:15.9757,w:'Prolaz Oktogon, Ilica 5: zvučna instalacija zvona i Zagrebačke adventske razglednice (16:45 / 17:30).',e:[R('2026-12-13','2026-12-21','','Zvona u Oktogonu'),['2026-12-31',0,'12:00','Silvestrovo sa Zagrebačkim solistima']]},
+ {id:'jager',n:'Hotel Jägerhorn',c:'svjetlo',la:45.8129,lo:15.9748,w:'Ho-Ho-Hoteli: blagdansko uređenje, Ilica 14.',e:[R('2026-11-28','2027-01-07','','Blagdanski hotel')]},
+ {id:'neboder',n:'Prolaz Neboder',c:'glazba',la:45.8134,lo:15.9767,w:'Zagrebačke adventske razglednice s Kvartetom VOX.',e:[...many(D('7.12,15.12,22.12'),'16:00','Zagrebačke adventske razglednice'),['2026-12-18',0,'18:15','Zagrebačke adventske razglednice']]},
+ {id:'obrtnici',n:'Prolaz Matice hrvatskih obrtnika',c:'gastro',la:45.8124,lo:15.9714,w:'Ilica 49: Advent u Obrtničkom prolazu – rukotvorine i domaći proizvodi.',e:[R('2026-11-28','2026-12-26','','Advent u Obrtničkom prolazu')]},
+ {id:'cvjetni',n:'Let It Glow – Cvjetni trg',c:'svjetlo',la:45.8117,lo:15.9744,w:'Svjetlosno uređenje Trga Petra Preradovića.',e:[R('2026-11-28','2027-01-07','','Let It Glow')]},
+ {id:'profesori',n:'Društvo sveučilišnih nastavnika',c:'glazba',la:45.8113,lo:15.9695,w:'Frankopanska 5a – Festival adventskih i božićnih pjesama.',e:[['2026-12-05',0,'19:30','Festivalski koncert']]},
+ {id:'hnk',n:'HNK – Layers of Christmas',c:'glazba',la:45.8097,lo:15.9701,w:'Balkon i plato HNK, Trg RH 15: dekoracija, opera s balkona i prijenos Orašara.',e:[R('2026-11-28','2027-01-07','','Layers of Christmas'),['2026-12-05',0,'17:30','Advent s Operom HNK'],['2026-12-07',0,'19:00','Advent s Operom HNK'],['2026-12-19',0,'18:00','Prijenos baleta Orašar ispred HNK'],['2026-12-28',0,'18:30','Koncert s balkona']]},
+ {id:'novinarski',n:'Novinarski dom',c:'glazba',la:45.8091,lo:15.9677,w:'Perkovčeva 2 – Zagrebački komorni orkestar.',e:many(D('5.12,13.12,19.12'),'20:00','Zagrebački komorni orkestar')},
+ {id:'mazuranic',n:'LumiLicious – Mažuranićev trg',c:'djeca',la:45.8081,lo:15.9694,w:'Blagdanske instalacije i igraonice; Teatrino Klincolino pon–pet u 18, vikendom u 11:30 i 12:30 (24., 25. i 31. 12. u 12:30). Na trgu je i Etnografski muzej (Božićna priča, 26. 11. – 10. 1.).',e:[R('2026-12-06','2027-01-01','','LumiLicious'),R('2026-12-06','2026-12-31','','Teatrino Klincolino'),R('2026-11-26','2027-01-10','','Etnografski muzej: Božićna priča'),...many(D('6.12,12.12,20.12'),'17:00',SIMF)]},
+ {id:'marulic',n:'The Magic Within – Marulićev trg',c:'svjetlo',la:45.8064,lo:15.9697,w:'Svjetlosne projekcije i animacije na pročelju Hrvatskog državnog arhiva i susjednih fakulteta.',e:[R('2026-12-18','2027-01-07','','Projekcije na HDA')]},
+ {id:'blaz',n:'Crkva sv. Blaža',c:'glazba',la:45.8116,lo:15.9652,w:'Prilaz Gjure Deželića 64 – Festival adventskih i božićnih pjesama.',e:[['2026-12-22',0,'19:30','Festivalski koncert']]},
+ {id:'ivan',n:'Crkva sv. Ivana Krstitelja',c:'glazba',la:45.8212,lo:15.9783,w:'Nova Ves 64a – Komorni zbor „Ivan Filipović”.',e:[['2026-11-29',0,'19:00','Koncert komornog zbora']]}
+];
+for(const r of [['2026-12-19','2026-12-23'],['2026-12-26','2026-12-30'],['2027-01-01','2027-01-01'],['2027-01-06','2027-01-06']])
+  for(let d=new Date(r[0]);d<=new Date(r[1]);d.setDate(d.getDate()+1)) L.find(x=>x.id=='opatovina').e.push([iso(d),0,'16 · 17 · 19 h','Žive jaslice']);
+const OUT=[
+ ['Bazilika sv. Antuna Padovanskog','Sveti Duh 31 – koncert komornog zbora 13. 12. u 20 h'],
+ ['Crkva sv. Josipa','Trakošćanska 47 – Zagrebački komorni orkestar 29. 11. u 20 h'],
+ ['Okretište Ljubljanica (Remiza)','Glazbena kontrola u tramvaju, 5. 12. u 10 h'],
+ ['Hotel Zonar','Trg K. Ćosića 9 – start Zagreb Advent Runa 6. 12. u 12 h'],
+ ['Hotel Diplomat','Horvatova 35B – Advent Bachata Congress, 11.–14. 12.'],
+ ['Ho-Ho-Hoteli izvan centra','DoubleTree by Hilton (Vukovarska 269a), Canopy by Hilton (Branimirova 29), Hilton Garden Inn (Radnička 21)'],
+ ['Grad svetog Nikole','5. i 6. 12. u 14 h'],
+ ['Z Centar','Ice Wonderland klizalište i Winter WonderZ, 20. 11. – 10. 1.'],
+ ['Zagrebački velesajam','Christmas Bazaar 6. 12. (12–16 h); Van Gogh Alive do 24. 1.'],
+ ['Kvartovi','Trešnjevka, Dubrava, Sesvete, Novi Zagreb, Stenjevec, Podsused-Vrapče, Podsljeme, Brezovica']
+];
+document.getElementById('outer').innerHTML=OUT.map(o=>`<li><b>${o[0]}:</b> ${o[1]}</li>`).join('');
+
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+const LO0=15.958,LA0=45.8228,KX=77700,KY=111200,W=(15.999-LO0)*KX,H=(LA0-45.8025)*KY*.62;
+const SQ=.62,P=(la,lo)=>[(lo-LO0)*KX,(LA0-la)*KY*SQ];
+const pts=a=>a.map(([la,lo])=>P(la,lo).map(v=>v.toFixed(0)).join(',')).join(' ');
+
+// ulice (približne)
+const ST=[
+ ['Ilica',[[45.8131,15.9772],[45.8126,15.9700],[45.8121,15.9600]],7,[45.8128,15.9680]],
+ ['Praška',[[45.8131,15.9775],[45.8114,15.9777]],6],
+ ['Jurišićeva',[[45.8131,15.9785],[45.8127,15.9845]],6,[45.8126,15.9825]],
+ ['Vlaška',[[45.8136,15.9790],[45.8143,15.9860],[45.8150,15.9935]],6,[45.8145,15.9880]],
+ ['Draškovićeva',[[45.8148,15.9846],[45.8040,15.9852]],6,[45.8075,15.9862]],
+ ['Petrinjska',[[45.8127,15.9812],[45.8045,15.9818]],4],
+ ['Gajeva',[[45.8128,15.9756],[45.8055,15.9756]],4],
+ ['Frankopanska',[[45.8123,15.9692],[45.8100,15.9690]],5],
+ ['Savska',[[45.8100,15.9690],[45.8030,15.9682]],5],
+ ['Masarykova',[[45.8108,15.9700],[45.8106,15.9756]],4],
+ ['Teslina',[[45.8116,15.9700],[45.8116,15.9775]],4],
+ ['Hebrangova',[[45.8087,15.9690],[45.8086,15.9850]],4],
+ ['Mihanovićeva',[[45.8050,15.9690],[45.8046,15.9850]],5,[45.8047,15.9725]],
+ ['Branimirova',[[45.8036,15.9680],[45.8032,15.9850]],6,[45.8033,15.9830]],
+ ['Tkalčićeva',[[45.8136,15.9771],[45.8160,15.9775],[45.8185,15.9778]],4,[45.8170,15.9768]],
+ ['Kaptol',[[45.8140,15.9795],[45.8180,15.9790]],4],
+ ['Mesnička',[[45.8127,15.9735],[45.8150,15.9715]],4],
+ ['Radićeva',[[45.8134,15.9768],[45.8148,15.9760]],4],
+ ['Nova Ves',[[45.8180,15.9790],[45.8210,15.9785]],4],
+ ['Prilaz G. Deželića',[[45.8121,15.9700],[45.8114,15.9600]],4,[45.8110,15.9630]]
+];
+const PARKS=[
+ [[45.8114,15.9772],[45.8114,15.9790],[45.8088,15.9790],[45.8088,15.9772]], // Zrinjevac
+ [[45.8086,15.9772],[45.8086,15.9792],[45.8070,15.9792],[45.8070,15.9772]], // Strossmayer
+ [[45.8066,15.9770],[45.8066,15.9793],[45.8052,15.9793],[45.8052,15.9770]], // Tomislav
+ [[45.8066,15.9705],[45.8066,15.9765],[45.8052,15.9765],[45.8052,15.9705]], // Botanički
+ [[45.8104,15.9693],[45.8104,15.9710],[45.8090,15.9710],[45.8090,15.9693]], // Trg RH
+ [[45.8088,15.9688],[45.8088,15.9702],[45.8072,15.9702],[45.8072,15.9688]], // Mažuranić
+ [[45.8070,15.9688],[45.8070,15.9704],[45.8058,15.9704],[45.8058,15.9688]], // Marulić
+ [[45.8158,15.9800],[45.8172,15.9805],[45.8175,15.9822],[45.8160,15.9820]]  // Ribnjak
+];
+const GRADEC=[[45.8143,15.9715],[45.8147,15.9750],[45.8150,15.9765],[45.8165,15.9767],[45.8178,15.9758],[45.8180,15.9735],[45.8170,15.9715],[45.8155,15.9708]];
+const KAPTOL=[[45.8140,15.9786],[45.8142,15.9810],[45.8182,15.9800],[45.8180,15.9783]];
+
+const svg=document.getElementById('map');
+let g='';
+g+=`<defs><radialGradient id="halo"><stop offset="0" stop-color="#ffc65c" stop-opacity=".55"/><stop offset="1" stop-color="#ffc65c" stop-opacity="0"/></radialGradient>
+<radialGradient id="warm"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".5"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+<linearGradient id="ice" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6f7fb"/><stop offset="1" stop-color="#9fd3e3"/></linearGradient>
+<linearGradient id="proj" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5fa2"/><stop offset=".5" stop-color="#7a6bff"/><stop offset="1" stop-color="#3fd6e0"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d5f6b"/><stop offset="1" stop-color="#1b3138"/></linearGradient></defs>`;
+g+=`<rect x="-2000" y="-2000" width="${W+4000}" height="${H+4000}" fill="#0a1d17"/>`;
+g+=`<polygon points="${pts(GRADEC)}" fill="#13362c" stroke="#2f5d4f" stroke-width="3"/>`;
+g+=`<polygon points="${pts(KAPTOL)}" fill="#13362c" stroke="#2f5d4f" stroke-width="3"/>`;
+for(const p of PARKS)g+=`<polygon points="${pts(p)}" fill="var(--park)" stroke="#1f5446" stroke-width="2"/>`;
+for(const s of ST){g+=`<polyline class="street" points="${pts(s[1])}" stroke-width="${s[2]*2}"/>`;}
+
+// ---------- 3D scena ----------
+let seed=7;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const S=[];const add=(y,s)=>S.push([y,s]);
+const f=n=>n.toFixed(1);
+// kutija: x0..x1, y0 (stražnji rub) .. y1 (prednji rub), visina h
+function box(x0,y0,x1,y1,h,top,front,o={}){
+  let s=`<polygon points="${f(x0)},${f(y0-h)} ${f(x1)},${f(y0-h)} ${f(x1)},${f(y1-h)} ${f(x0)},${f(y1-h)}" fill="${top}"/>`;
+  if(o.snow)s+=`<polygon points="${f(x0+1)},${f(y0-h+1)} ${f(x1-1)},${f(y0-h+1)} ${f(x1-1)},${f(y1-h-1)} ${f(x0+1)},${f(y1-h-1)}" fill="#e9f1ec" opacity="${o.snow}"/>`;
+  s+=`<rect x="${f(x0)}" y="${f(y1-h)}" width="${f(x1-x0)}" height="${f(h)}" fill="${front}"/>`;
+  if(o.win){for(let yy=y1-h+4;yy<y1-4;yy+=7)for(let xx=x0+3;xx<x1-4;xx+=6){const r=rnd();if(r<o.win)s+=`<rect x="${f(xx)}" y="${f(yy)}" width="2.6" height="3.4" fill="#ffd27a" opacity="${f(.45+r)}"/>`;else if(r<o.win+.3)s+=`<rect x="${f(xx)}" y="${f(yy)}" width="2.6" height="3.4" fill="#0e2620"/>`}}
+  return s;
+}
+const pip=(pt,poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[a,b]=P(...poly[i]),[cc,d]=P(...poly[j]);if(((b>pt[1])!=(d>pt[1]))&&(pt[0]<(cc-a)*(pt[1]-b)/(d-b)+a))c=!c}return c};
+// blokovi Donjeg grada
+const LON=[15.9625,15.9655,15.9690,15.9722,15.9756,15.9772,15.9792,15.9812,15.9846,15.9880],LAT=[45.8124,45.8116,45.8106,45.8087,45.8070,45.8052,45.8035];
+const pb=[...PARKS,[[45.8051,15.9765],[45.8051,15.9805],[45.8038,15.9805],[45.8038,15.9765]]].map(p=>{const q=p.map(a=>P(...a));return[Math.min(...q.map(v=>v[0])),Math.min(...q.map(v=>v[1])),Math.max(...q.map(v=>v[0])),Math.max(...q.map(v=>v[1]))]});
+for(let j=0;j<LAT.length-1;j++)for(let i=0;i<LON.length-1;i++){
+  const[x0,y0]=P(LAT[j],LON[i]),[x1,y1]=P(LAT[j+1],LON[i+1]);const ix=10,iy=6;
+  const bb=[x0+ix,y0+iy,x1-ix,y1-iy];
+  if(pb.some(p=>bb[0]<p[2]+4&&bb[2]>p[0]-4&&bb[1]<p[3]+4&&bb[3]>p[1]-4))continue;
+  if(bb[2]-bb[0]<20||bb[3]-bb[1]<8)continue;
+  const n=Math.max(1,Math.round((bb[2]-bb[0])/60));const w=(bb[2]-bb[0])/n;
+  for(let k=0;k<n;k++){const h=14+rnd()*14;add(bb[3],box(bb[0]+k*w+1,bb[1],bb[0]+(k+1)*w-1,bb[3],h,'#1d3a32',k%2?'#132f27':'#15332a',{snow:.08,win:.32}))}
+}
+// kućice Gornjeg grada i Kaptola (snježni krovovi)
+function house(x,y,w,h,wall){const d=7;
+  return `<rect x="${f(x-w/2)}" y="${f(y-h)}" width="${f(w)}" height="${f(h)}" fill="${wall}"/>`+
+   `<polygon points="${f(x-w/2-1.5)},${f(y-h)} ${f(x+w/2+1.5)},${f(y-h)} ${f(x+w/2-2)},${f(y-h-d)} ${f(x-w/2+2)},${f(y-h-d)}" fill="#e6eee9"/>`+
+   `<rect x="${f(x-1.5)}" y="${f(y-h+3)}" width="3" height="3.4" fill="#ffd27a" opacity="${rnd()<.6?.9:.0}"/>`}
+const avoid=[[45.8164,15.9737],[45.8144,15.9733],[45.8146,15.9797],[45.8152,15.9762],[45.8148,15.9764],[45.8144,15.9741],[45.8160,15.9717],[45.8178,15.9752],[45.8153,15.9722],[45.8162,15.9752],[45.8152,15.9783],[45.8160,15.9805],[45.8162,15.9793]].map(a=>P(...a));
+function scatter(poly,n){const q=poly.map(a=>P(...a));const mx=Math.min(...q.map(v=>v[0])),Mx=Math.max(...q.map(v=>v[0])),my=Math.min(...q.map(v=>v[1])),My=Math.max(...q.map(v=>v[1]));
+  let c=0,t=0;while(c<n&&t<2000){t++;const p=[mx+rnd()*(Mx-mx),my+rnd()*(My-my)];if(!pip(p,poly))continue;if(avoid.some(a=>Math.hypot(a[0]-p[0],(a[1]-p[1])*1.6)<26))continue;
+   const cols=['#c9b48f','#b9a27c','#d6c4a0','#a88f6d','#cdb28a'];add(p[1],house(p[0],p[1],12+rnd()*8,7+rnd()*4,cols[c%5]));c++}}
+scatter(GRADEC,46);scatter(KAPTOL,16);
+// stilizirano drvo i bor
+const tree=(x,y,s=1)=>`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${6*s}" ry="${2.4*s}" fill="#000" opacity=".25"/><rect x="${f(x-1)}" y="${f(y-6*s)}" width="2" height="${6*s}" fill="#3b2a1e"/>`+
+  `<circle cx="${f(x)}" cy="${f(y-10*s)}" r="${6*s}" fill="#1e4a3d"/>`+Array.from({length:7},()=>`<circle cx="${f(x+(rnd()-.5)*10*s)}" cy="${f(y-10*s+(rnd()-.5)*9*s)}" r=".9" fill="#ffe3a0"/>`).join('');
+function xtree(x,y,h){let s=`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${h*.28}" ry="${h*.09}" fill="#000" opacity=".3"/><rect x="${f(x-1.5)}" y="${f(y-h*.12)}" width="3" height="${h*.12}" fill="#4a3020"/>`;
+  for(let i=0;i<3;i++){const t=y-h*.1-i*h*.26,w=h*(.3-i*.07);s+=`<polygon points="${f(x-w)},${f(t)} ${f(x+w)},${f(t)} ${f(x)},${f(t-h*.42)}" fill="${i%2?'#1f6b4c':'#195c41'}"/>`}
+  const c=['#e0465a','#ffc65c','#8fd3ff','#ffffff'];for(let i=0;i<h*.5;i++){const yy=y-h*.12-rnd()*h*.75,wd=(y-yy)/h*.3*h*.8;s+=`<circle cx="${f(x+(rnd()-.5)*wd)}" cy="${f(yy)}" r="${f(h*.03+.6)}" fill="${c[i%4]}"/>`}
+  s+=`<polygon points="${f(x)},${f(y-h-4)} ${f(x+2)},${f(y-h+1)} ${f(x-2.6)},${f(y-h-2)} ${f(x+2.6)},${f(y-h-2)} ${f(x-2)},${f(y-h+1)}" fill="#ffd34d"/><circle cx="${f(x)}" cy="${f(y-h-1)}" r="${h*.35}" fill="url(#warm)"/>`;return s}
+// adventska kućica
+function hut(x,y){const w=11,h=7;let s=`<ellipse cx="${f(x)}" cy="${f(y+.5)}" rx="8" ry="2" fill="#000" opacity=".3"/><rect x="${f(x-w/2)}" y="${f(y-h)}" width="${w}" height="${h}" fill="#7a4a2a"/><rect x="${f(x-w/2+1.5)}" y="${f(y-h+1.6)}" width="${w-3}" height="3.2" fill="#ffcf7a"/>`+
+  `<polygon points="${f(x-w/2-2)},${f(y-h)} ${f(x+w/2+2)},${f(y-h)} ${f(x+w/2-1)},${f(y-h-6)} ${f(x-w/2+1)},${f(y-h-6)}" fill="#f1f5f2"/><rect x="${f(x-w/2-2)}" y="${f(y-h)}" width="${w+4}" height="1" fill="#c9d6cf"/>`;
+  for(let i=0;i<5;i++)s+=`<circle cx="${f(x-w/2+i*w/4)}" cy="${f(y-h+.6)}" r=".75" fill="${['#ffc65c','#e0465a','#7df0c8'][i%3]}"/>`;return s}
+const huts=[];
+const rowH=(la,lo0,lo1,n)=>{const[a,y]=P(la,lo0),[b]=P(la,lo1);for(let i=0;i<n;i++)huts.push([a+(b-a)*i/(n-1||1),y])};
+const rowV=(lo,la0,la1,n)=>{const[x,a]=P(la0,lo),[,b]=P(la1,lo);for(let i=0;i<n;i++)huts.push([x,a+(b-a)*i/(n-1||1)])};
+const ring=(la,lo,rx,ry,n,skip=0)=>{const[x,y]=P(la,lo);for(let i=0;i<n;i++){const t=i/n*6.283+skip;huts.push([x+Math.cos(t)*rx,y+Math.sin(t)*ry])}};
+const CL={};const cluster=(id,fn)=>{huts.length=0;fn();CL[id]=huts.slice()};
+cluster('zrinjevac',()=>{rowV(15.97745,45.8112,45.8091,7);rowV(15.97875,45.8112,45.8091,7)});
+cluster('jelacic',()=>{rowH(45.81275,15.9759,15.9768,4);rowH(45.8135,15.9759,15.9767,3)});
+cluster('europski',()=>{rowH(45.8134,15.9797,15.9815,7);rowH(45.81285,15.9797,15.9815,7)});
+cluster('fuliranje',()=>ring(45.8078,15.9782,46,20,14,.2));
+cluster('tomislav',()=>{rowH(45.8053,15.9772,15.9790,6)});
+cluster('strossI',()=>rowH(45.81445,15.9737,15.9752,5));
+cluster('strossZ',()=>rowH(45.81405,15.9712,15.9727,5));
+cluster('gradec',()=>{rowH(45.8150,15.97595,15.9768,3);rowH(45.8147,15.97595,15.9768,3)});
+cluster('kvatric',()=>ring(45.8150,15.9935,40,16,9));
+cluster('esplanade',()=>rowH(45.8052,15.9752,15.9767,5));
+for(const[id,hs]of Object.entries(CL))for(const[x,y]of hs)add(y,`<g data-id="${id}" class="hut">${hut(x,y)}</g>`);
+// drvoredi Zrinjevca s lampicama
+for(const lo of [15.97735,15.9781,15.97885]){const[x,a]=P(45.8113,lo),[,b]=P(45.8089,lo);for(let y=a+4;y<b;y+=11)add(y,tree(x+(lo==15.9781?0:(lo<15.978?-5:5)),y,.8))}
+for(const lo of [15.9773,15.9790]){const[x,a]=P(45.8085,lo),[,b]=P(45.8071,lo);for(let y=a+4;y<b;y+=12)add(y,tree(x,y,.8))}
+{const[x0,y0]=P(45.8065,15.9708),[x1,y1]=P(45.8053,15.9762);for(let i=0;i<26;i++){const x=x0+rnd()*(x1-x0),y=y0+rnd()*(y1-y0);add(y,tree(x,y,.75+rnd()*.4))}}
+// bor
+for(const[la,lo,h]of[[45.81335,15.9776,44],[45.8131,15.9810,30],[45.8152,15.9938,26],[45.8150,15.97655,20],[45.8118,15.9746,22],[45.8113,15.9781,26],[45.8096,15.9700,20]]){const[x,y]=P(la,lo);add(y,xtree(x,y,h))}
+// --- znamenitosti ---
+const LM=[];const lm=(la,lo,fn,name,dy=0)=>{const[x,y]=P(la,lo);add(y,fn(x,y));if(name)LM.push([x,y+dy,name])};
+// katedrala
+lm(45.8146,15.9797,(x,y)=>{let s=`<ellipse cx="${x}" cy="${y+2}" rx="40" ry="8" fill="#000" opacity=".3"/>`+box(x-17,y-36,x+17,y-8,34,'#8d8272','#cbbfa9');
+  s+=box(x-22,y-12,x+22,y,28,'#9c907d','#d9ceb8');
+  for(const dx of[-14,14]){s+=`<rect x="${x+dx-6}" y="${y-92}" width="12" height="92" fill="${dx<0?'#d2c6af':'#c6b99f'}"/>`;
+   s+=`<polygon points="${x+dx-6},${y-92} ${x+dx+6},${y-92} ${x+dx},${y-150}" fill="${dx<0?'#bfb299':'#ad9f85'}"/>`;
+   for(let k=0;k<4;k++)s+=`<rect x="${x+dx-1.6}" y="${y-84+k*16}" width="3.2" height="9" rx="1.6" fill="#ffd27a" opacity=".75"/>`;
+   s+=`<circle cx="${x+dx}" cy="${y-151}" r="1.6" fill="#ffd34d"/>`}
+  s+=`<circle cx="${x}" cy="${y-17}" r="5" fill="#ffcf7a" opacity=".85"/><path d="M${x-4},${y} v-7 a4,4 0 0 1 8,0 v7z" fill="#4a3b2c"/>`;return s},'Katedrala');
+// crkva sv. Marka s krovom od pločica
+lm(45.8164,15.9737,(x,y)=>{let s=`<ellipse cx="${x}" cy="${y+2}" rx="24" ry="6" fill="#000" opacity=".3"/>`;
+  s+=`<rect x="${x+10}" y="${y-44}" width="8" height="30" fill="#eae3d3"/><polygon points="${x+10},${y-44} ${x+18},${y-44} ${x+14},${y-58}" fill="#3e7a5c"/>`;
+  s+=`<rect x="${x-20}" y="${y-14}" width="40" height="14" fill="#efe8d8"/><path d="M${x-3},${y} v-6 a3,3 0 0 1 6,0 v6z" fill="#5a4630"/>`;
+  const rx0=x-22,ry0=y-14,cs=4;let t='';for(let i=0;i<11;i++)for(let j=0;j<5;j++){const xx=rx0+2+i*cs+j*.0,yy=ry0-4-j*cs*.8;const left=i<5;const c=left?((i+j)%2?'#c8323c':'#f2f2f2'):(j%2?'#2f5fa8':'#f2e8c8');t+=`<rect x="${f(xx)}" y="${f(yy)}" width="${cs}" height="${f(cs*.8)}" fill="${c}"/>`}
+  s+=`<polygon points="${x-23},${y-14} ${x+23},${y-14} ${x+20},${y-34} ${x-20},${y-34}" fill="#6a3a2a"/>`+`<g clip-path="none">${t}</g>`;return s},'Sv. Marko');
+// Lotrščak
+lm(45.8144,15.9733,(x,y)=>{let s=`<ellipse cx="${x}" cy="${y+1}" rx="12" ry="4" fill="#000" opacity=".3"/>`+box(x-8,y-10,x+8,y,46,'#a99d83','#ddd1b6');
+  for(let i=0;i<4;i++)s+=`<rect x="${x-8+i*4.6}" y="${y-50}" width="2.6" height="4" fill="#ddd1b6"/>`;s+=`<rect x="${x-2}" y="${y-36}" width="4" height="6" fill="#ffd27a"/>`;return s},'Lotrščak',2);
+// Kamenita vrata
+lm(45.8152,15.9762,(x,y)=>box(x-10,y-8,x+10,y,16,'#7d7062','#b8a98f')+`<path d="M${x-5},${y} v-8 a5,5 0 0 1 10,0 v8z" fill="#2a1d12"/><circle cx="${x}" cy="${y-4}" r="7" fill="url(#warm)"/>`);
+// uspinjača
+{const[a,b]=P(45.81375,15.9745),[c,d]=P(45.81435,15.97415);add(b,`<line x1="${a}" y1="${b}" x2="${c}" y2="${d-12}" stroke="#7b6a55" stroke-width="2"/><g transform="translate(${f((a+c)/2)},${f((b+d-12)/2)}) rotate(-35)"><rect x="-5" y="-4" width="10" height="7" rx="1" fill="#d23c3c"/><rect x="-3.5" y="-3" width="3" height="2.4" fill="#ffd27a"/><rect x=".5" y="-3" width="3" height="2.4" fill="#ffd27a"/></g>`)}
+// Jelačić na konju + Manduševac s adventskim vijencem
+lm(45.8131,15.9769,(x,y)=>`<ellipse cx="${x}" cy="${y+1}" rx="11" ry="3" fill="#000" opacity=".35"/><rect x="${x-7}" y="${y-8}" width="14" height="8" fill="#b9b2a4"/>`+
+  `<path transform="translate(${x},${y-8}) scale(.9)" d="M-12,0 l2,-9 c1,-4 6,-6 10,-5 l6,-6 2,1 -1,4 4,3 -2,2 -3,-1 -1,4 c3,1 4,4 3,7 l-2,0 0,-4 -6,1 -1,4 -2,0 0,-4 -6,0 -1,4z M0,-16 l1,-7 3,-2 2,2 -1,7z" fill="#41564b"/>`,'Ban Jelačić');
+{const[x,y]=P(45.81295,15.97775);const sun=['2026-11-29','2026-12-06','2026-12-13','2026-12-20'].filter(d=>d<=iso(new Date())).length;
+  let s=`<ellipse cx="${x}" cy="${y}" rx="20" ry="7" fill="#2b5a74" opacity=".8"/><ellipse cx="${x}" cy="${y-1}" rx="16" ry="5.5" fill="none" stroke="#1f6b4c" stroke-width="4.5"/>`;
+  const pos=[[-12,-1],[-4,-5],[5,-5],[12,-1]];pos.forEach(([dx,dy],i)=>{s+=`<rect x="${f(x+dx-1.6)}" y="${f(y+dy-12)}" width="3.2" height="12" fill="${i==2?'#e0b0c8':'#8a5fb0'}"/>`;if(i<sun)s+=`<path d="M${f(x+dx)},${f(y+dy-17)} q2,3 0,4.5 q-2,-1.5 0,-4.5z" fill="#ffd34d"/><circle cx="${f(x+dx)}" cy="${f(y+dy-14)}" r="9" fill="url(#warm)"/>`});
+  add(y+3,s);LM.push([x,y+12,`Adventski vijenac (${sun}/4)`])}
+// Neboder
+lm(45.8134,15.97665,(x,y)=>box(x-8,y-12,x+8,y,78,'#2c4650','url(#glass)',{win:.55}),'');
+// glazbeni paviljon Zrinjevac
+lm(45.8100,15.9781,(x,y)=>{let s=`<ellipse cx="${x}" cy="${y}" rx="15" ry="5" fill="#cfc7b4"/><ellipse cx="${x}" cy="${y-2}" rx="13" ry="4" fill="#e9e2cf"/>`;
+  for(const dx of[-11,-5.5,0,5.5,11])s+=`<rect x="${x+dx-.7}" y="${y-16}" width="1.4" height="14" fill="#efe4c6"/>`;
+  s+=`<path d="M${x-15},${y-16} q15,-16 30,0z" fill="#5b8a76"/><rect x="${x-15}" y="${y-17}" width="30" height="2" fill="#d8b45a"/><circle cx="${x}" cy="${y-25}" r="1.6" fill="#d8b45a"/><circle cx="${x}" cy="${y-8}" r="14" fill="url(#warm)"/>`;return s},'Glazbeni paviljon',2);
+// HAZU palača
+lm(45.8094,15.97665,(x,y)=>box(x-16,y-20,x+16,y,20,'#8d7d63','#d8c49c',{win:.5}),'');
+// Umjetnički paviljon
+lm(45.8067,15.97815,(x,y)=>{let s=box(x-34,y-18,x+34,y,18,'#b89a4c','#ecc65c');
+  for(let i=0;i<6;i++)s+=`<rect x="${x-26+i*10}" y="${y-13}" width="3" height="10" rx="1.5" fill="#ffe3a0"/>`;
+  s+=`<path d="M${x-12},${y-18} q12,-20 24,0z" fill="#86a9ae"/><rect x="${x-12}" y="${y-19}" width="24" height="2" fill="#c9a447"/>`;return s},'Umjetnički paviljon',2);
+// Ledeni park
+{const[x,y]=P(45.8059,15.9781);let s=`<ellipse cx="${x}" cy="${y}" rx="48" ry="17" fill="#cfe9f2" opacity=".2"/><path d="M${x-44},${y} a22,14 0 1,0 44,0 a22,14 0 1,0 -44,0 M${x},${y} a22,14 0 1,0 44,0 a22,14 0 1,0 -44,0" fill="url(#ice)" stroke="#ffffff" stroke-width="1.6" opacity=".92" fill-rule="nonzero"/>`;
+  s+=`<ellipse cx="${x}" cy="${y}" rx="6" ry="2.6" fill="#5e8fa0"/><rect x="${x-1}" y="${y-12}" width="2" height="11" fill="#41564b"/><circle cx="${x}" cy="${y-13}" r="2" fill="#41564b"/>`;
+  const sk=['#e0465a','#2f5fa8','#ffc65c','#7a4a2a','#b48cff'];for(let i=0;i<18;i++){const t=rnd()*6.283,side=i%2?1:-1,cx2=x+side*22+Math.cos(t)*18,cy2=y+Math.sin(t)*11;s+=`<rect x="${f(cx2-.9)}" y="${f(cy2-4)}" width="1.8" height="4" fill="${sk[i%5]}"/><circle cx="${f(cx2)}" cy="${f(cy2-5)}" r="1" fill="#f3d6c0"/>`}
+  add(y+17,`<g data-id="tomislav">${s}</g>`);LM.push([x,y+26,'Klizalište'])}
+// Glavni kolodvor
+lm(45.80445,15.97845,(x,y)=>{let s=box(x-80,y-16,x+80,y,16,'#a89770','#dccb9c',{win:.45});s+=box(x-16,y-18,x+16,y+2,22,'#b3a27a','#e6d6a8');s+=`<polygon points="${x-16},${y-20} ${x+16},${y-20} ${x},${y-28}" fill="#c4b287"/>`;for(let i=0;i<4;i++)s+=`<rect x="${x-12+i*7}" y="${y-14}" width="2.4" height="14" fill="#f4e8c4"/>`;return s},'Glavni kolodvor',2);
+// HNK
+lm(45.8099,15.9701,(x,y)=>{let s=box(x-26,y-26,x+26,y,22,'#b48a33','#e6b450',{win:.5});s+=box(x-12,y-6,x+12,y+3,24,'#c39a3e','#f0c464');s+=`<polygon points="${x-13},${y-21} ${x+13},${y-21} ${x},${y-29}" fill="#d9ad4c"/>`;
+  for(let i=0;i<4;i++)s+=`<rect x="${x-9+i*6}" y="${y-18}" width="2" height="18" fill="#fff1c9"/>`;s+=`<path d="M${x-14},${y-26} q14,-18 28,0z" fill="#6f9a8e"/>`;return s},'HNK',3);
+// Hrvatski državni arhiv s projekcijama
+lm(45.80665,15.9696,(x,y)=>{let s=box(x-22,y-24,x+22,y,24,'#6d6253','url(#proj)');s+=`<rect x="${x-22}" y="${y-24}" width="44" height="24" fill="#000" opacity=".15"/>`;for(let i=0;i<5;i++)s+=`<rect x="${x-18+i*8}" y="${y-19}" width="3" height="12" rx="1.5" fill="#fff" opacity=".55"/>`;
+  s+=`<path d="M${x-10},${y-24} q10,-14 20,0z" fill="#8fd3ff" opacity=".8"/>`;return s},'Državni arhiv',2);
+// Kvaternikov trg – kip i bor već postoje
+S.sort((a,b)=>a[0]-b[0]);
+g+=S.map(a=>a[1]).join('');
+// nazivi
+for(const s of ST){if(!s[3])continue;const[x,y]=P(...s[3]);g+=`<text class="sname" x="${x}" y="${y}" text-anchor="middle">${s[0]}</text>`}
+for(const[x,y,n]of LM)if(n)g+=`<text class="lmname" x="${f(x)}" y="${f(y+8)}" text-anchor="middle">${n}</text>`;
+const AREA=[['Gornji grad',45.8182,15.9722],['Kaptol',45.8186,15.9806],['Donji grad',45.8098,15.9738],['Zelena potkova',45.8030,15.9712]];
+for(const a of AREA){const[x,y]=P(a[1],a[2]);g+=`<text class="area" x="${x}" y="${y}" text-anchor="middle">${a[0]}</text>`}
+g+=`<g id="bulbs"></g>`;
+svg.innerHTML=g;
+
+// stanje
+const on=new Set(Object.keys(CATS));let day=null,sel=null,q='';
+const today=iso(new Date());
+const dIn=document.getElementById('date');
+function evOn(l,d){
+  const r=l.e.filter(e=>e[1]?(d>=e[0]&&d<=e[1]):e[0]==d);
+  if(l.wk&&d>='2026-11-28'&&d<='2027-01-07'){const w=new Date(d).getDay();if(l.wk[w])r.push(['','',l.wk[w][0],l.wk[w][1]]);}
+  return r;
+}
+function visible(){
+  return L.filter(l=>on.has(l.c)&&(!day||evOn(l,day).length)&&(!q||(l.n+' '+l.w+' '+l.e.map(e=>e[3]).join(' ')+' '+(l.g||[]).map(r=>r[0]).join(' ')).toLowerCase().includes(q)));
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fmt(d){const[y,m,dd]=d.split('-');return `${+dd}. ${+m}.`}
+function render(){
+  const v=visible(),ids=new Set(v.map(l=>l.id)),K=vb.w/(svg.clientWidth||800);
+  let b='';
+  for(const l of L){
+    const[x,y]=P(l.la,l.lo),act=ids.has(l.id),s=sel==l.id,col=CATS[l.c].c;
+    b+=`<g data-id="${l.id}" style="cursor:pointer;opacity:${act?1:.18}" tabindex="${act?0:-1}" role="button" aria-label="${esc(l.n)}">`;
+    if(act)b+=`<circle class="glow" cx="${x}" cy="${y}" r="${(s?46:30)*K}" fill="url(#halo)"/>`;
+    b+=`<circle class="bulb" cx="${x}" cy="${y}" r="${(s?9:6.5)*K}" fill="${col}" stroke="${s?'#fff':'#0a1d17'}" stroke-width="${2*K}"/>`;
+    b+=`<circle cx="${x}" cy="${y}" r="${16*K}" fill="transparent"/></g>`;
+  }
+  // oznake samo za aktivne, s jednostavnim izbjegavanjem preklapanja
+  const placed=[];
+  for(const l of v){const[x,y]=P(l.la,l.lo);const t=l.n.split(' – ')[0];const w=t.length*7*K;
+    let ok=null;for(const[dx,dy,a]of[[12*K,5*K,'start'],[-12*K,5*K,'end'],[0,-14*K,'middle'],[0,22*K,'middle']]){
+      const x0=a=='start'?x+dx:a=='end'?x+dx-w:x-w/2,y0=y+dy-12*K,box=[x0,y0,x0+w,y0+16*K];
+      if(!placed.some(p=>box[0]<p[2]&&box[2]>p[0]&&box[1]<p[3]&&box[3]>p[1])&&!L.some(o=>{const[ox,oy]=P(o.la,o.lo);return ox>box[0]-6*K&&ox<box[2]+6*K&&oy>box[1]-6*K&&oy<box[3]+6*K})){ok=[x+dx,y+dy,a,box];break}}
+    if(ok||sel==l.id){if(!ok)ok=[x+12*K,y+5*K,'start',[0,0,0,0]];placed.push(ok[3]);b+=`<text class="lbl" x="${ok[0]}" y="${ok[1]}" text-anchor="${ok[2]}" data-zoomlbl>${esc(t)}</text>`}}
+  document.getElementById('bulbs').innerHTML=b;
+  document.getElementById('list').innerHTML=v.length?v.map(l=>{
+    const ev=day?evOn(l,day).map(e=>`${e[2]?e[2]+' ':''}${e[3]}`).join(' · '):l.w;
+    return `<li><button data-id="${l.id}"><span class="dot" style="background:${CATS[l.c].c}"></span><span><b>${esc(l.n)}</b>${l.g?'<span class="tag">cjenik</span>':''}<small>${esc(ev)}</small></span></button></li>`}).join('')
+    :'<li class="mut" style="padding:10px 0">Nema lokacija za odabrane filtre.</li>';
+  const out=document.getElementById('dayout');
+  if(day){const sp=v.flatMap(l=>evOn(l,day).filter(e=>!e[4]&&e[2]).map(e=>[e[2],e[3],l.n])).sort((a,b)=>a[0].localeCompare(b[0]));
+    out.innerHTML=`<b style="color:var(--ink)">${fmt(day)}</b> – ${v.length} aktivnih lokacija`+(sp.length?sp.map(e=>`<div class="ev"><time>${esc(e[0])}</time><span>${esc(e[1])}<br><span class="mut">${esc(e[2])}</span></span></div>`).join(''):'<br>Nema posebnih događanja s točnim satom; kućice i instalacije rade.');}
+  else out.textContent='Prikazane su sve lokacije. Odaberi datum za program tog dana.';
+  document.getElementById('chips').innerHTML=Object.entries(CATS).map(([k,c])=>`<button class="chip" data-cat="${k}" aria-pressed="${on.has(k)}"><i style="background:${c.c}"></i>${c.n}</button>`).join('');
+  scaleLabels();
+}
+function menu(g){return `<table class="menu">${g.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>`}
+document.getElementById('gastro').innerHTML=L.filter(l=>l.g).map(l=>`<details class="gz"><summary>${esc(l.n)} <span class="mut" style="font:14px Figtree,sans-serif">${l.g.length} stavki</span></summary>${menu(l.g)}</details>`).join('');
+function show(id){
+  sel=id;const l=L.find(x=>x.id==id),d=document.getElementById('detail');
+  const evs=l.e.filter(e=>!e[4]).sort((a,b)=>a[0].localeCompare(b[0]));
+  const runs=l.e.filter(e=>e[4]);
+  d.hidden=false;
+  d.innerHTML=`<button class="close" aria-label="Zatvori">×</button><span class="dot" style="display:inline-block;background:${CATS[l.c].c}"></span> <span class="meta">${CATS[l.c].n}</span><h2>${esc(l.n)}</h2><p>${esc(l.w)}</p>`+
+   (runs.length?`<p class="meta">${runs.map(e=>`${esc(e[3])}: ${fmt(e[0])} – ${fmt(e[1])}`).join('<br>')}</p>`:'')+
+   (l.wk?`<p class="meta">${Object.values(l.wk).map(w=>esc(w[1])+' ('+esc(w[0])+')').join(' · ')}</p>`:'')+
+   (evs.length?evs.map(e=>`<div class="ev"><time>${fmt(e[0])}</time><span>${e[2]?'<b>'+esc(e[2])+'</b> ':''}${esc(e[3])}</span></div>`).join(''):'')+
+   (l.g?`<h3 style="font-size:19px;margin-top:14px">Cjenik</h3>`+menu(l.g):'');
+  render();
+  const[x,y]=P(l.la,l.lo);if(x<vb.x||x>vb.x+vb.w||y<vb.y||y>vb.y+vb.h){vb.x=x-vb.w/2;vb.y=y-vb.h/2;setVB()}
+  if(matchMedia('(max-width:900px)').matches)d.scrollIntoView({behavior:'smooth',block:'start'});
+}
+// pan/zoom
+const vb={x:0,y:0,w:W,h:H};
+let rq=0;function setVB(){svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);scaleLabels();if(!rq)rq=requestAnimationFrame(()=>{rq=0;if(window.__r)render()})}
+function scaleLabels(){const k=vb.w/(svg.clientWidth||800);svg.style.setProperty('--k',k);
+  for(const t of svg.querySelectorAll('.lbl,.sname,.area,.lmname'))t.style.fontSize=(t.classList.contains('area')?16:t.classList.contains('sname')?11:t.classList.contains('lmname')?11:13)*k+'px';
+  for(const t of svg.querySelectorAll('.lmname')){t.style.strokeWidth=3*k+'px';t.style.display=k>1.6?'none':''}
+  for(const t of svg.querySelectorAll('.lbl'))t.style.strokeWidth=4*k+'px';}
+function zoom(f,cx=vb.x+vb.w/2,cy=vb.y+vb.h/2){const nw=Math.min(W*1.4,Math.max(160,vb.w*f));const r=nw/vb.w;vb.x=cx-(cx-vb.x)*r;vb.y=cy-(cy-vb.y)*r;vb.w=nw;vb.h*=r;setVB()}
+function fit(){const a=svg.clientWidth/svg.clientHeight||1.4;
+  // centar na jezgru (Gornji grad – Tomislavac)
+  const[x1,y1]=P(45.8192,15.9640),[x2,y2]=P(45.8035,15.9870);let w=x2-x1,h=y2-y1;
+  if(w/h<a)w=h*a;else h=w/a;vb.x=(x1+x2-w)/2;vb.y=(y1+y2-h)/2;vb.w=w;vb.h=h;setVB()}
+const pt=e=>{const r=svg.getBoundingClientRect();return[vb.x+(e.clientX-r.left)/r.width*vb.w,vb.y+(e.clientY-r.top)/r.height*vb.h]};
+svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15,...pt(e))},{passive:false});
+const ptrs=new Map();let last=null,moved=0,pinch=0;
+svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);last=[e.clientX,e.clientY];moved=0;svg.classList.add('drag')});
+svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);const r=svg.getBoundingClientRect();
+  if(ptrs.size==2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(pinch/d,...pt({clientX:(a[0]+b[0])/2,clientY:(a[1]+b[1])/2}));pinch=d;moved=99;return}
+  const dx=e.clientX-last[0],dy=e.clientY-last[1];moved+=Math.abs(dx)+Math.abs(dy);vb.x-=dx/r.width*vb.w;vb.y-=dy/r.height*vb.h;last=[e.clientX,e.clientY];setVB()});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=0;if(!ptrs.size)svg.classList.remove('drag');
+  if(e.type=='pointerup'&&moved<6){const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-id]');if(t)show(t.dataset.id)}};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+svg.addEventListener('keydown',e=>{const t=e.target.closest('[data-id]');if(t&&(e.key=='Enter'||e.key==' ')){e.preventDefault();show(t.dataset.id)}});
+document.getElementById('zin').onclick=()=>zoom(1/1.4);document.getElementById('zout').onclick=()=>zoom(1.4);document.getElementById('zre').onclick=fit;
+// kontrole
+document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;const k=b.dataset.cat;on.has(k)?on.delete(k):on.add(k);render()});
+document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)show(b.dataset.id)});
+document.getElementById('detail').addEventListener('click',e=>{if(e.target.closest('.close')){sel=null;e.currentTarget.hidden=true;render()}});
+document.getElementById('search').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
+const setDay=d=>{day=d;dIn.value=d||'';render()};
+dIn.addEventListener('change',()=>setDay(dIn.value||null));
+const step=n=>{const d=new Date(day||today);d.setDate(d.getDate()+n);setDay(iso(d))};
+document.getElementById('prev').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);
+document.getElementById('all').onclick=()=>setDay(null);
+new ResizeObserver(()=>{if(!fit.done){fit();fit.done=1}else{vb.h=vb.w*svg.clientHeight/svg.clientWidth;setVB()}}).observe(svg);
+// girlanda
+{const gs=document.getElementById('garland');const draw=()=>{const W2=gs.clientWidth,n=Math.max(8,Math.round(W2/56));const cols=['#ffc65c','#e0465a','#7df0c8','#8fd3ff','#ffc65c'];
+ let d=`<path d="M0,8 ${Array.from({length:n},(_,i)=>{const x0=i*W2/n,x1=(i+1)*W2/n;return `Q${(x0+x1)/2},34 ${x1},8`}).join(' ')}" fill="none" stroke="#2f5d4f" stroke-width="2"/>`;
+ for(let i=0;i<n;i++){const x=(i+.5)*W2/n,y=21,c=cols[i%cols.length];d+=`<rect x="${x-2.5}" y="${y-4}" width="5" height="5" fill="#2f5d4f"/><ellipse class="b" style="animation-delay:${(i*0.37)%2.4}s" cx="${x}" cy="${y+8}" rx="5.5" ry="8" fill="${c}"/><circle cx="${x}" cy="${y+10}" r="14" fill="${c}" opacity=".12"/>`}
+ gs.innerHTML=d};const gro=new ResizeObserver(draw);gro.observe(gs)}
+// odbrojavanje
+{const c=document.getElementById('count'),now=new Date(),x=new Date(2026,11,25),n=Math.ceil((x-now)/864e5);
+ c.innerHTML=n>1?`još <b>${n}</b> dana do Božića`:n==1?'sutra je <b>Božić</b>':n>-13?'<b>Sretan Božić</b> i Nova godina!':'Vidimo se na <b>Adventu 2027.</b>'}
+// snijeg
+{const cv=document.getElementById('snow'),cx2=cv.getContext('2d');let fl=[],w2,h2;
+ const size=()=>{w2=cv.width=innerWidth;h2=cv.height=innerHeight;fl=Array.from({length:Math.round(w2*h2/14000)},()=>({x:Math.random()*w2,y:Math.random()*h2,r:Math.random()*2.2+.6,s:Math.random()*.6+.25,o:Math.random()*6.28}))};
+ size();addEventListener('resize',size);
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const tick=t=>{cx2.clearRect(0,0,w2,h2);cx2.fillStyle='rgba(255,255,255,.75)';
+  for(const f of fl){f.y+=f.s;f.x+=Math.sin(t/1500+f.o)*.3;if(f.y>h2){f.y=-4;f.x=Math.random()*w2}cx2.beginPath();cx2.arc(f.x,f.y,f.r,0,6.283);cx2.fill()}
+  requestAnimationFrame(tick)};requestAnimationFrame(tick)}}
+window.__r=1;setDay(today>='2026-11-25'&&today<='2027-01-10'?today:null);
+}
+</script>
+</body>
+</html>
