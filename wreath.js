@@ -55,8 +55,8 @@ s+=ribbon();
 for(const[a,i]of C.filter(c=>Math.sin(c[0])>=0)){const[x,y]=at(a);s+=candle(x,y,i)}
 el.innerHTML=s;
 const names=['prva','druga','treća','četvrta'];
-const txt=xmas?'Sretan Božić! Lampice na boru gore.':lit?`Gori ${lit}. svijeća – ${names[lit-1]} adventska nedjelja`:'Prva svijeća pali se 29. 11.';
+const txt=xmas?'Sretan Božić! Lampice na boru gore.':lit?`${names[lit-1][0].toUpperCase()+names[lit-1].slice(1)} adventska nedjelja`:'Prva svijeća pali se 29. 11.';
 const nx=ADVENT_SUNDAYS.find(s=>s>d);
-cap.innerHTML=txt+(nx&&!xmas?` <span>· sljedeća ${+nx.slice(8)}. ${+nx.slice(5,7)}.</span>`:'')+(!xmas&&lit==4?' <span>· bor se pali na Božić</span>':'');
+cap.innerHTML=txt+(nx&&!xmas?`<span>sljedeća ${+nx.slice(8)}. ${+nx.slice(5,7)}.</span>`:'')+(!xmas&&lit==4?'<span>bor se pali na Božić</span>':'');
 el.setAttribute('aria-label','Adventski vijenac: '+txt);
 }

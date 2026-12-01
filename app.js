@@ -63,63 +63,40 @@ let seed=7;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^se
 const S=[];const add=(y,s)=>S.push([y,s]);
 const f=n=>n.toFixed(1);
 // kutija: x0..x1, y0 (stražnji rub) .. y1 (prednji rub), visina h
-// o.roof = visina sljemena (kosi krov sa snijegom), o.win = gustoća osvijetljenih prozora,
-// o.shops = osvijetljeno prizemlje, o.shadow=false bez sjene
-const WINC=['#ffd27a','#ffd27a','#ffc061','#fff0c4','#ffb35a'];
 function box(x0,y0,x1,y1,h,top,front,o={}){
-  let s='';
-  if(o.shadow!==false){const sx=h*.42,sy=h*.16;s+=`<polygon points="${f(x0)},${f(y1)} ${f(x1)},${f(y0)} ${f(x1+sx)},${f(y0+sy)} ${f(x1+sx)},${f(y1+sy)} ${f(x0+sx)},${f(y1+sy)}" fill="#000" opacity=".32"/>`}
-  if(o.roof){const r=o.roof,ym=(y0+y1)/2;
-    s+=`<polygon points="${f(x0)},${f(y0-h)} ${f(x1)},${f(y0-h)} ${f(x1)},${f(ym-h-r)} ${f(x0)},${f(ym-h-r)}" fill="#7d8f88"/>`;
-    s+=`<polygon points="${f(x0-.8)},${f(y1-h)} ${f(x1+.8)},${f(y1-h)} ${f(x1)},${f(ym-h-r)} ${f(x0)},${f(ym-h-r)}" fill="#c2cec8"/>`;
-    s+=`<line x1="${f(x0)}" y1="${f(ym-h-r)}" x2="${f(x1)}" y2="${f(ym-h-r)}" stroke="#eef4f1" stroke-width=".9"/>`;
-    if(o.chim&&x1-x0>14){const cx=x0+(x1-x0)*(.25+rnd()*.5);s+=`<rect x="${f(cx)}" y="${f(ym-h-r-4)}" width="2.4" height="5" fill="#4d4038"/><rect x="${f(cx-.4)}" y="${f(ym-h-r-4.6)}" width="3.2" height="1.2" fill="#e6eee9"/>`}
-  }else{
-    s+=`<polygon points="${f(x0)},${f(y0-h)} ${f(x1)},${f(y0-h)} ${f(x1)},${f(y1-h)} ${f(x0)},${f(y1-h)}" fill="${top}"/>`;
-    if(o.snow)s+=`<polygon points="${f(x0+1)},${f(y0-h+1)} ${f(x1-1)},${f(y0-h+1)} ${f(x1-1)},${f(y1-h-1)} ${f(x0+1)},${f(y1-h-1)}" fill="#e9f1ec" opacity="${o.snow}"/>`;
-  }
+  let s=`<polygon points="${f(x0)},${f(y0-h)} ${f(x1)},${f(y0-h)} ${f(x1)},${f(y1-h)} ${f(x0)},${f(y1-h)}" fill="${top}"/>`;
+  if(o.snow)s+=`<polygon points="${f(x0+1)},${f(y0-h+1)} ${f(x1-1)},${f(y0-h+1)} ${f(x1-1)},${f(y1-h-1)} ${f(x0+1)},${f(y1-h-1)}" fill="#e9f1ec" opacity="${o.snow}"/>`;
   s+=`<rect x="${f(x0)}" y="${f(y1-h)}" width="${f(x1-x0)}" height="${f(h)}" fill="${front}"/>`;
-  if(o.shade!==false)s+=`<rect x="${f(x0)}" y="${f(y1-h)}" width="${f(x1-x0)}" height="${f(h)}" fill="url(#shade)"/>`;
-  s+=`<rect x="${f(x0)}" y="${f(y1-h)}" width="${f(x1-x0)}" height="1.1" fill="#fff" opacity=".13"/>`;
-  if(o.win){const top0=y1-h+3.5,bot=y1-(o.shops?6:3.5);for(let yy=top0;yy<bot-2;yy+=6.2)for(let xx=x0+2.6;xx<x1-3.6;xx+=5.2){const r=rnd();
-    if(r<o.win){const c=r<.02?'#e0465a':r<.035?'#7df0c8':WINC[Math.floor(r*97)%5];s+=`<rect x="${f(xx)}" y="${f(yy)}" width="2.4" height="3.3" fill="${c}" opacity="${f(.55+r*.45)}"/>`}}}
-  if(o.shops){for(let xx=x0+1.5;xx<x1-3;xx+=7){if(rnd()<.7)s+=`<rect x="${f(xx)}" y="${f(y1-4.6)}" width="5" height="3.4" fill="#ffcf7a" opacity="${f(.45+rnd()*.4)}"/>`}
-    s+=`<rect x="${f(x0)}" y="${f(y1-5.6)}" width="${f(x1-x0)}" height=".8" fill="#0b1f1a" opacity=".6"/>`}
+  if(o.win){for(let yy=y1-h+4;yy<y1-4;yy+=7)for(let xx=x0+3;xx<x1-4;xx+=6){const r=rnd();if(r<o.win)s+=`<rect x="${f(xx)}" y="${f(yy)}" width="2.6" height="3.4" fill="#ffd27a" opacity="${f(.45+r)}"/>`;else if(r<o.win+.3)s+=`<rect x="${f(xx)}" y="${f(yy)}" width="2.6" height="3.4" fill="#0e2620"/>`}}
   return s;
 }
 const pip=(pt,poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[a,b]=P(...poly[i]),[cc,d]=P(...poly[j]);if(((b>pt[1])!=(d>pt[1]))&&(pt[0]<(cc-a)*(pt[1]-b)/(d-b)+a))c=!c}return c};
 // blokovi Donjeg grada
 const LON=[15.9625,15.9655,15.9690,15.9722,15.9756,15.9772,15.9792,15.9812,15.9846,15.9880],LAT=[45.8124,45.8116,45.8106,45.8087,45.8070,45.8052,45.8035];
 const pb=[...PARKS,[[45.8051,15.9765],[45.8051,15.9805],[45.8038,15.9805],[45.8038,15.9765]]].map(p=>{const q=p.map(a=>P(...a));return[Math.min(...q.map(v=>v[0])),Math.min(...q.map(v=>v[1])),Math.max(...q.map(v=>v[0])),Math.max(...q.map(v=>v[1]))]});
-// zagrebački blokovi: zgrade po rubu bloka, unutarnje dvorište u sredini
-const FAC=['#24382f','#26372f','#22363a','#2a352f','#253830'];
-// zgrade su samo tiha pozadina (bez prozora), da se ističu adventske lokacije
-function bldgRow(xa,xb,ya,yb,n){const w=(xb-xa)/n;for(let k=0;k<n;k++){const h=10+rnd()*5;
-  add(yb,box(xa+k*w+.4,ya,xa+(k+1)*w-.4,yb,h,'#4f625b',FAC[Math.floor(rnd()*FAC.length)],{snow:.25,roof:rnd()<.6?2.5:0}))}}
 for(let j=0;j<LAT.length-1;j++)for(let i=0;i<LON.length-1;i++){
   const[x0,y0]=P(LAT[j],LON[i]),[x1,y1]=P(LAT[j+1],LON[i+1]);const ix=10,iy=6;
   const bb=[x0+ix,y0+iy,x1-ix,y1-iy];
   if(pb.some(p=>bb[0]<p[2]+4&&bb[2]>p[0]-4&&bb[1]<p[3]+4&&bb[3]>p[1]-4))continue;
   if(bb[2]-bb[0]<20||bb[3]-bb[1]<8)continue;
-  const[bx0,by0,bx1,by1]=bb,bw=bx1-bx0,bh=by1-by0;
-  const n=Math.max(1,Math.round(bw/34));
-  if(bh<34||bw<40){bldgRow(bx0,bx1,by0,by1,n,{win:.4,shops:1});continue}
-  const d=Math.min(13,bh*.3),sd=Math.min(12,bw*.18);
-  add(by0-1,`<rect x="${f(bx0)}" y="${f(by0)}" width="${f(bw)}" height="${f(bh)}" fill="#163229"/><rect x="${f(bx0)}" y="${f(by0)}" width="${f(bw)}" height="${f(bh)}" fill="url(#snowdots)" opacity=".5"/>`);
-  bldgRow(bx0,bx1,by0,by0+d,n,{win:.22});
-
-  for(const[xa,xb]of[[bx0,bx0+sd],[bx1-sd,bx1]]){const m=Math.max(1,Math.round((bh-2*d)/16)),st=(bh-2*d)/m;
-    for(let k=0;k<m;k++){const h=10+rnd()*4;add(by0+d+(k+1)*st,box(xa,by0+d+k*st,xb,by0+d+(k+1)*st,h,'#6f817b',FAC[(i+j+k)%FAC.length],{snow:.25,roof:2.5,shadow:false}))}}
-  bldgRow(bx0,bx1,by1-d,by1,n,{win:.42,shops:1});
+  const n=Math.max(1,Math.round((bb[2]-bb[0])/60));const w=(bb[2]-bb[0])/n;
+  for(let k=0;k<n;k++){const h=14+rnd()*14;add(bb[3],box(bb[0]+k*w+1,bb[1],bb[0]+(k+1)*w-1,bb[3],h,'#1d3a32',k%2?'#132f27':'#15332a',{snow:.08,win:.32}))}
 }
+// kućice Gornjeg grada i Kaptola (snježni krovovi)
+function house(x,y,w,h,wall){const d=7;
+  return `<rect x="${f(x-w/2)}" y="${f(y-h)}" width="${f(w)}" height="${f(h)}" fill="${wall}"/>`+
+   `<polygon points="${f(x-w/2-1.5)},${f(y-h)} ${f(x+w/2+1.5)},${f(y-h)} ${f(x+w/2-2)},${f(y-h-d)} ${f(x-w/2+2)},${f(y-h-d)}" fill="#e6eee9"/>`+
+   `<rect x="${f(x-1.5)}" y="${f(y-h+3)}" width="3" height="3.4" fill="#ffd27a" opacity="${rnd()<.6?.9:.0}"/>`}
+const avoid=[[45.8164,15.9737],[45.8144,15.9733],[45.8146,15.9797],[45.8152,15.9762],[45.8148,15.9764],[45.8144,15.9741],[45.8160,15.9717],[45.8178,15.9752],[45.8153,15.9722],[45.8162,15.9752],[45.8152,15.9783],[45.8160,15.9805],[45.8162,15.9793]].map(a=>P(...a));
+function scatter(poly,n){const q=poly.map(a=>P(...a));const mx=Math.min(...q.map(v=>v[0])),Mx=Math.max(...q.map(v=>v[0])),my=Math.min(...q.map(v=>v[1])),My=Math.max(...q.map(v=>v[1]));
+  let c=0,t=0;while(c<n&&t<2000){t++;const p=[mx+rnd()*(Mx-mx),my+rnd()*(My-my)];if(!pip(p,poly))continue;if(avoid.some(a=>Math.hypot(a[0]-p[0],(a[1]-p[1])*1.6)<26))continue;
+   const cols=['#c9b48f','#b9a27c','#d6c4a0','#a88f6d','#cdb28a'];add(p[1],house(p[0],p[1],12+rnd()*8,7+rnd()*4,cols[c%5]));c++}}
+scatter(GRADEC,46);scatter(KAPTOL,16);
 // ulična rasvjeta
 function lamp(x,y){return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="11" ry="4.2" fill="url(#warm)"/><line x1="${f(x)}" y1="${f(y)}" x2="${f(x)}" y2="${f(y-7)}" stroke="#22322d" stroke-width=".9"/><circle cx="${f(x)}" cy="${f(y-7.4)}" r="1.15" fill="#ffe6a8"/>`}
 for(const st of ST){const q=st[1].map(a=>P(...a)),off=st[2]+2.5;
   for(let i=0;i<q.length-1;i++){const[ax,ay]=q[i],[bx,by]=q[i+1],L2=Math.hypot(bx-ax,by-ay),nx=-(by-ay)/L2,ny=(bx-ax)/L2;
     for(let t2=24;t2<L2;t2+=64){const x=ax+(bx-ax)*t2/L2,y=ay+(by-ay)*t2/L2;add(y+ny*off,lamp(x+nx*off,y+ny*off));add(y-ny*off,lamp(x-nx*off,y-ny*off))}}}
-// kućice Gornjeg grada i Kaptola (snježni krovovi)
-// (generičke kuće Gornjeg grada uklonjene – na karti su samo adventske kućice i znamenitosti)
-const avoid=[[45.8164,15.9737],[45.8144,15.9733],[45.8146,15.9797],[45.8152,15.9762],[45.8148,15.9764],[45.8144,15.9741],[45.8160,15.9717],[45.8178,15.9752],[45.8153,15.9722],[45.8162,15.9752],[45.8152,15.9783],[45.8160,15.9805],[45.8162,15.9793]].map(a=>P(...a));
 // stilizirano drvo i bor
 function tree(x,y,s=1){return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${6*s}" ry="${2.4*s}" fill="#000" opacity=".25"/><rect x="${f(x-1)}" y="${f(y-6*s)}" width="2" height="${6*s}" fill="#3b2a1e"/>`+
   `<circle cx="${f(x)}" cy="${f(y-10*s)}" r="${6*s}" fill="#1e4a3d"/>`+Array.from({length:7},()=>`<circle cx="${f(x+(rnd()-.5)*10*s)}" cy="${f(y-10*s+(rnd()-.5)*9*s)}" r=".9" fill="#ffe3a0"/>`).join('')}
@@ -202,6 +179,16 @@ lm(45.8067,15.97815,(x,y)=>{let s=box(x-34,y-18,x+34,y,18,'#b89a4c','#ecc65c');
   add(y+17,`<g data-id="tomislav">${s}</g>`);LM.push([x,y+26,'Klizalište'])}
 // Glavni kolodvor
 lm(45.80445,15.97845,(x,y)=>{let s=box(x-80,y-16,x+80,y,16,'#a89770','#dccb9c',{win:.45});s+=box(x-16,y-18,x+16,y+2,22,'#b3a27a','#e6d6a8');s+=`<polygon points="${x-16},${y-20} ${x+16},${y-20} ${x},${y-28}" fill="#c4b287"/>`;for(let i=0;i<4;i++)s+=`<rect x="${x-12+i*7}" y="${y-14}" width="2.4" height="14" fill="#f4e8c4"/>`;return s},'Glavni kolodvor',2);
+// Hotel Esplanade (secesija, 1925.): krem pročelje, mansardni krov, natpis
+lm(45.8044,15.9764,(x,y)=>{let s=`<ellipse cx="${x}" cy="${y+2}" rx="42" ry="7" fill="#000" opacity=".3"/>`;
+  s+=box(x-34,y-16,x+34,y,30,'#a8987a','#e6d6b0',{win:.6});
+  for(const dx of[-34,22])s+=box(x+dx,y-17,x+dx+12,y+1.5,33,'#b3a382','#efdfb8',{win:.6});
+  s+=`<polygon points="${x-35},${y-30} ${x+35},${y-30} ${x+31},${y-39} ${x-31},${y-39}" fill="#5f8072"/><rect x="${x-31}" y="${y-40}" width="62" height="1.4" fill="#e9f1ec"/>`;
+  for(let i=0;i<7;i++)s+=`<rect x="${x-26+i*8.3}" y="${y-36.5}" width="3" height="3.4" rx="1.5" fill="#ffd27a" opacity=".85"/>`;
+  for(const dx of[-28,28])s+=`<polygon points="${x+dx-6},${y-33} ${x+dx+6},${y-33} ${x+dx},${y-42}" fill="#5f8072"/><path d="M${x+dx-5},${y-38.5} L${x+dx},${y-42} L${x+dx+5},${y-38.5}" fill="none" stroke="#e9f1ec" stroke-width="1"/>`;
+  s+=`<rect x="${x-9}" y="${y-8}" width="18" height="8" fill="#ffcf7a"/><path d="M${x-12},${y-8} h24 l-3,-3 h-18z" fill="#6b2a2a"/>`;
+  s+=`<text x="${x}" y="${y-24.5}" text-anchor="middle" font-family="Young Serif,serif" font-size="5.2" letter-spacing=".8" fill="#ffd34d">ESPLANADE</text>`;
+  s+=`<circle cx="${x}" cy="${y-4}" r="18" fill="url(#warm)"/>`;return s},'Esplanade',2);
 // HNK
 lm(45.8099,15.9701,(x,y)=>{let s=box(x-26,y-26,x+26,y,22,'#b48a33','#e6b450',{win:.5});s+=box(x-12,y-6,x+12,y+3,24,'#c39a3e','#f0c464');s+=`<polygon points="${x-13},${y-21} ${x+13},${y-21} ${x},${y-29}" fill="#d9ad4c"/>`;
   for(let i=0;i<4;i++)s+=`<rect x="${x-9+i*6}" y="${y-18}" width="2" height="18" fill="#fff1c9"/>`;s+=`<path d="M${x-14},${y-26} q14,-18 28,0z" fill="#6f9a8e"/>`;return s},'HNK',3);
@@ -212,7 +199,12 @@ lm(45.80665,15.9696,(x,y)=>{let s=box(x-22,y-24,x+22,y,24,'#6d6253','url(#proj)'
 S.sort((a,b)=>a[0]-b[0]);
 g+=S.map(a=>a[1]).join('');
 // nazivi
-for(const s of ST){if(!s[3])continue;const[x,y]=P(...s[3]);g+=`<text class="sname" x="${x}" y="${y}" text-anchor="middle">${s[0]}</text>`}
+// nazivi ulica: na sredini najduljeg odsječka, položeni uz ulicu (uvijek uspravno čitljivo)
+for(const s of ST){const q=s[1].map(a=>P(...a));let bi=0,bl=0;
+  for(let i=0;i<q.length-1;i++){const l=Math.hypot(q[i+1][0]-q[i][0],q[i+1][1]-q[i][1]);if(l>bl){bl=l;bi=i}}
+  const[ax,ay]=q[bi],[bx,by]=q[bi+1];let ang=Math.atan2(by-ay,bx-ax)*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
+  const t=s[4]??.5,x=ax+(bx-ax)*t,y=ay+(by-ay)*t;
+  g+=`<text class="sname" x="${f(x)}" y="${f(y)}" dy=".35em" text-anchor="middle" transform="rotate(${f(ang)} ${f(x)} ${f(y)})">${s[0]}</text>`}
 for(const[x,y,n]of LM)if(n)g+=`<text class="lmname" x="${f(x)}" y="${f(y+8)}" text-anchor="middle">${n}</text>`;
 const AREA=[['Gornji grad',45.8182,15.9722],['Kaptol',45.8186,15.9806],['Donji grad',45.8098,15.9738],['Zelena potkova',45.8030,15.9712]];
 for(const a of AREA){const[x,y]=P(a[1],a[2]);g+=`<text class="area" x="${x}" y="${y}" text-anchor="middle">${a[0]}</text>`}
@@ -240,13 +232,14 @@ function renderMap(v=visible()){
   let b='';
   for(const l of L){
     const[x,y]=P(l.la,l.lo),act=ids.has(l.id),s=sel==l.id,col=CATS[l.c].c;
-    b+=`<g data-id="${l.id}" style="cursor:pointer;opacity:${act?1:.18}" tabindex="${act?0:-1}" role="button" aria-label="${esc(l.n)}"><title>${esc(l.n)}</title>`;
+    b+=`<g data-id="${l.id}" style="cursor:pointer;opacity:${act?1:.12};pointer-events:${act?"auto":"none"}" tabindex="${act?0:-1}" role="button" aria-label="${esc(l.n)}"><title>${esc(l.n)}</title>`;
     if(act)b+=`<circle class="glow" cx="${x}" cy="${y}" r="${(s?46:30)*K}" fill="url(#halo)"/>`;
     b+=`<circle class="bulb" cx="${x}" cy="${y}" r="${(s?9:6.5)*K}" fill="${col}" stroke="${s?'#fff':'#0a1d17'}" stroke-width="${2*K}"/>`;
     b+=`<circle cx="${x}" cy="${y}" r="${16*K}" fill="transparent"/></g>`;
   }
   // oznake samo za aktivne, s jednostavnim izbjegavanjem preklapanja
-  const placed=[];
+  // nazivi znamenitosti (vidljivi na bližem zumu) su prepreke za oznake lokacija
+  const placed=K>1.05?[]:LM.filter(m=>m[2]).map(([lx,ly,n])=>{const w=n.length*6.2*K;return[lx-w/2,ly+8*K-10*K,lx+w/2,ly+8*K+3*K]});
   for(const l of v){const[x,y]=P(l.la,l.lo);const t=l.n.split(' – ')[0];const w=t.length*7*K;
     let ok=null;for(const[dx,dy,a]of[[12*K,5*K,'start'],[-12*K,5*K,'end'],[0,-14*K,'middle'],[0,22*K,'middle']]){
       const x0=a=='start'?x+dx:a=='end'?x+dx-w:x-w/2,y0=y+dy-12*K,box=[x0,y0,x0+w,y0+16*K];
@@ -257,10 +250,11 @@ function renderMap(v=visible()){
 }
 function render(){
   const v=visible();renderMap(v);
-  document.getElementById('list').innerHTML=v.length?v.map(l=>{
+  const hint=(day||on.size<Object.keys(CATS).length||q)&&v.length<L.length?`<li class="lhint"><span>Prikazano ${v.length} od ${L.length} lokacija${day?' za '+fmt(day):''}</span><button id="showall">Prikaži sve</button></li>`:'';
+  document.getElementById('list').innerHTML=hint+(v.length?v.map(l=>{
     const ev=day?evOn(l,day).map(e=>`${e[2]?e[2]+' ':''}${e[3]}`).join(' · '):l.w;
     return `<li><button data-id="${l.id}"><span class="dot" style="background:${CATS[l.c].c}"></span><span><b>${esc(l.n)}</b>${l.g?'<span class="tag">cjenik</span>':''}<small>${esc(ev)}</small></span></button></li>`}).join('')
-    :'<li class="mut" style="padding:10px 0">Nema lokacija za odabrane filtre.</li>';
+    :'<li class="mut" style="padding:10px 0">Nema lokacija za odabrane filtre.</li>');
   const out=document.getElementById('dayout');
   if(day){const sp=v.flatMap(l=>evOn(l,day).filter(e=>!e[4]&&e[2]).map(e=>[e[2],e[3],l.n])).sort((a,b)=>tkey(a[0]).localeCompare(tkey(b[0])));
     out.innerHTML=`<b style="color:var(--ink)">${fmt(day)}</b>${day==today?'<span class="today">danas</span>':''} – ${v.length} aktivnih lokacija`+(sp.length?sp.map(e=>`<div class="ev"><time>${esc(e[0])}</time><span>${esc(e[1])}<br><span class="mut">${esc(e[2])}</span></span></div>`).join(''):'<br>Nema posebnih događanja s točnim satom; kućice i instalacije rade.');}
@@ -318,8 +312,11 @@ svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 svg.addEventListener('keydown',e=>{const t=e.target.closest('[data-id]');if(t&&(e.key=='Enter'||e.key==' ')){e.preventDefault();show(t.dataset.id)}});
 document.getElementById('zin').onclick=()=>zoom(1/1.4);document.getElementById('zout').onclick=()=>zoom(1.4);document.getElementById('zre').onclick=fit;
 // kontrole
-document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;const k=b.dataset.cat;on.has(k)?on.delete(k):on.add(k);render()});
-document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)show(b.dataset.id)});
+document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;const k=b.dataset.cat,all=on.size==Object.keys(CATS).length;
+  if(all){on.clear();on.add(k)}else if(on.has(k)){on.delete(k);if(!on.size)Object.keys(CATS).forEach(c=>on.add(c))}else on.add(k);render()});
+document.getElementById('list').addEventListener('click',e=>{if(e.target.closest('#showall')){day=null;dIn.value='';q='';document.getElementById('search').value='';Object.keys(CATS).forEach(c=>on.add(c));render();return}const b=e.target.closest('[data-id]');if(b)show(b.dataset.id)});
+// napomena o shematskom prikazu nestaje nakon prvog dodira karte ili 8 s
+{const n=document.querySelector('.note'),go=()=>n.classList.add('gone');svg.addEventListener('pointerdown',go,{once:true});svg.addEventListener('wheel',go,{once:true});setTimeout(go,8000)}
 document.getElementById('detail').addEventListener('click',async e=>{
   if(e.target.closest('.close'))hide();
   const sb=e.target.closest('.share');if(sb){const l=L.find(x=>x.id==sel),url=location.href;

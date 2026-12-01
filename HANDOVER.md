@@ -14,7 +14,7 @@ Ovo je interaktivna karta Adventa u Zagrebu 2026. (28. 11. 2026. – 7. 1. 2027.
 
 - **2.5D ilustrirana karta centra u SVG-u.** Pogled je nagnut. Ručno su nacrtane znamenitosti (katedrala, sv. Marko, Lotrščak s uspinjačom, ban Jelačić i vijenac na Manduševcu, Neboder, paviljon na Zrinjevcu, Umjetnički paviljon, Ledeni park, Glavni kolodvor, HNK i Državni arhiv) te adventske kućice i borovi. Blokovi Donjeg grada su namjerno tiha pozadina: niski su, imaju snijeg na krovu i nemaju prozore. Generičkih kuća nema, kako bi se isticali samo Advent i znamenitosti. Uz ulice je ulična rasvjeta.
 - **Navigacija po karti:** pomicanje mišem, kotačić, pinch na mobitelu i gumbi + / − / reset.
-- **44 lokacije** u 5 kategorija s filtrima i pretragom. Pretraga traži i po jelima iz cjenika.
+- **43 lokacije** u 5 kategorija s filtrima i pretragom. Pretraga traži i po jelima iz cjenika.
 - **„Što je na dan…“:** datum, gumb „Danas“ i satnica događanja tog dana.
 - **Panel s detaljima:** opis, termini, cjenik, gumb „Upute do lokacije“ (Google Maps, pješice) i „Podijeli“. Na mobitelu se otvara kao donja ploča preko karte. Svaka lokacija ima poveznicu `#id` (npr. `/#fuliranje`), a Esc zatvara panel.
 - **Adventski vijenac u zaglavlju** sa zagrebačkim motivima: licitarska srca, šestinski kišobrani i vrpca u bojama krova sv. Marka. Svake adventske nedjelje (29. 11., 6., 13. i 20. 12.) upali se jedna crvena svijeća. Na Božić zasvijetle lampice i zvijezda na boru u sredini.
