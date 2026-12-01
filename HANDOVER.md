@@ -6,6 +6,7 @@ Stanje: 1. 12. 2026. Prvu verziju napravio je Claude (Cowork), a nastavak je ra�
 
 Ovo je interaktivna karta Adventa u Zagrebu 2026. (28. 11. 2026. – 7. 1. 2027.). To je statična stranica bez build koraka i bez ovisnosti, a radi i dvoklikom na `index.html`. Izvana se učitava samo Google Font (Young Serif i Figtree).
 
+- **Tri taba: Karta / Program / Cijene.** Na mobitelu je traka s tabovima na dnu ekrana, a na računalu su tabovi ispod naslova. Odabir dana (Danas / 3 dana / Vikend / Tjedan / Sve) zajednički je za Kartu i Program. Program pokazuje sve događaje po satima neovisno o filtrima karte; dodir na događaj otvara lokaciju na karti. „Korisno“, „Izvan karte“ i izvori su sklopljeni na dnu Programa. `#program` i `#cijene` u adresi otvaraju taj tab.
 - GitHub: https://github.com/fspiranec/advent
 - Objava: Vercel (statično, bez konfiguracije)
 - Stara verzija u jednoj datoteci na claude.ai (privatna): https://claude.ai/artifact/7yumEzpgWVZEVDia1GwCLw
