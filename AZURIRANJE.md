@@ -44,6 +44,6 @@ Pokreće se ručno svako jutro porukom u Claude Codeu:
 
 ## Otvoreno (stanje 1. 12. 2026.)
 
-- Gornji grad: najavljeno je da je najviša cijena kuhanog vina 3,50 € (tportal, Hello magazin, HypeTV, studeni 2026.). Treba potvrditi i unijeti.
+- Gornji grad: kuhano vino uneseno kao „do 3,50 €“ (najava). Treba potvrditi s terena i dodati ostale cijene.
 - Izvođači za doček na Trgu bana Jelačića još nisu objavljeni.
-- Cjenici za Zrinjevac, Ledeni park (hrana), Kvatrić i Esplanade.
+- Cjenici za Zrinjevac, Ledeni park (hrana), Kvatrić (organizator kaže „kao lani“, bez brojki) i Esplanade.

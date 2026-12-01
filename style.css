@@ -152,3 +152,38 @@ header{align-items:center}
 .dhead{margin:12px 0 0;padding-top:8px;border-top:1px solid var(--line);color:var(--ink);font-weight:700;font-size:14px}
 .dhead:first-of-type{border-top:0}
 #dayout{max-height:52vh;overflow:auto;overscroll-behavior:contain}
+
+/* mobitel: bez bočnog pomicanja (iOS polje datuma, stariji preglednici, zum dvostrukim dodirom) */
+html,body{overflow-x:hidden;max-width:100%}
+@supports(overflow:clip){html,body{overflow-x:clip}}
+.day input{min-width:0;width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;display:block}
+.day input::-webkit-date-and-time-value{text-align:left}
+.day{flex-wrap:nowrap}.day button{flex:none}
+button,a,summary,input,.chip{touch-action:manipulation}
+img,svg,table{max-width:100%}
+
+/* gumb za glazbu: orašar s trubom */
+.music.nutb{min-height:64px;padding:4px 16px 4px 6px;border-radius:18px;gap:10px;text-align:left}
+.nutb .nut{width:40px;height:56px;flex:none;overflow:visible}
+.nutb .mtx{display:flex;flex-direction:column;line-height:1.2}
+.nutb .mtx b{font-weight:700;font-size:15px;width:auto;text-align:left;color:var(--ink)}
+.nutb.on .mtx b{color:var(--gold)}
+.nutb .mtx small{max-width:18ch}
+.nutb .nn{opacity:0}
+.nutb.on .nn{animation:note 2.4s ease-out infinite}
+.nutb.on .nn+.nn{animation-delay:1.2s}
+@keyframes note{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(8px,-16px)}}
+.nutb.on .arm{animation:toot .6s ease-in-out infinite alternate;transform-origin:22px 30px}
+@keyframes toot{to{transform:rotate(-4deg)}}
+.nutb:not(.on) .nut{filter:saturate(.55) brightness(.85)}
+.nutb .zz{opacity:0}.nutb:not(.on) .zz{opacity:.8}
+@media(prefers-reduced-motion:reduce){.nutb.on .nn,.nutb.on .arm{animation:none}.nutb.on .nn{opacity:1}}
+
+/* mobitel: sve kategorije vidljive odjednom (bez klizanja u stranu) */
+@media(max-width:900px){
+  .chips{flex-wrap:wrap;overflow:visible;margin-right:0;padding-right:0;gap:6px}
+  .chip{flex:0 1 auto;font-size:13.5px;padding:0 10px;min-height:38px;gap:6px}
+}
+/* stranica se nikad ne pomiče u stranu; u stranu se pomiče samo karta unutar svog okvira */
+html,body{width:100%;overscroll-behavior-x:none}
+.wrap>*,header>*{min-width:0}

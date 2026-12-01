@@ -133,6 +133,17 @@ for(const lo of [15.9773,15.9790]){const[x,a]=P(45.8085,lo),[,b]=P(45.8071,lo);f
 {const[x0,y0]=P(45.8065,15.9708),[x1,y1]=P(45.8053,15.9762);for(let i=0;i<26;i++){const x=x0+rnd()*(x1-x0),y=y0+rnd()*(y1-y0);add(y,tree(x,y,.75+rnd()*.4))}}
 // bor
 for(const[la,lo,h]of[[45.81335,15.9776,44],[45.8131,15.9810,30],[45.8152,15.9938,26],[45.8150,15.97655,20],[45.8118,15.9746,22],[45.8113,15.9781,26],[45.8096,15.9700,20]]){const[x,y]=P(la,lo);add(y,xtree(x,y,h))}
+// orašari – stražari uz bor na Jelačiću, ulaz na Zrinjevac, Europski trg i Ledeni park („Orašar na ledu”)
+function nutc(x,y,s=1){const k=v=>f(v*s);const X=v=>f(x+v*s),Y=v=>f(y+v*s);
+  return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${k(5)}" ry="${k(1.6)}" fill="#000" opacity=".35"/>`+
+  `<rect x="${X(-3)}" y="${Y(-8)}" width="${k(2.6)}" height="${k(8)}" fill="#1d3f8a"/><rect x="${X(.4)}" y="${Y(-8)}" width="${k(2.6)}" height="${k(8)}" fill="#1d3f8a"/><rect x="${X(-3.4)}" y="${Y(-1.8)}" width="${k(6.8)}" height="${k(1.8)}" fill="#111"/>`+
+  `<rect x="${X(-4)}" y="${Y(-17)}" width="${k(8)}" height="${k(9.5)}" rx="${k(1)}" fill="#c8232e"/><rect x="${X(-4)}" y="${Y(-10.4)}" width="${k(8)}" height="${k(1.3)}" fill="#f2f2f2"/><circle cx="${X(0)}" cy="${Y(-14)}" r="${k(.6)}" fill="#ffc65c"/>`+
+  `<rect x="${X(-5.4)}" y="${Y(-16.6)}" width="${k(1.6)}" height="${k(7)}" rx="${k(.8)}" fill="#a81c26"/><rect x="${X(3.8)}" y="${Y(-16.6)}" width="${k(1.6)}" height="${k(7)}" rx="${k(.8)}" fill="#a81c26"/>`+
+  `<line x1="${X(4.6)}" y1="${Y(-9)}" x2="${X(4.6)}" y2="${Y(-23)}" stroke="#d9a634" stroke-width="${k(.7)}"/>`+
+  `<rect x="${X(-3)}" y="${Y(-23)}" width="${k(6)}" height="${k(6)}" rx="${k(.8)}" fill="#f3d6c0"/><circle cx="${X(-1.2)}" cy="${Y(-21)}" r="${k(.45)}" fill="#111"/><circle cx="${X(1.2)}" cy="${Y(-21)}" r="${k(.45)}" fill="#111"/>`+
+  `<path d="M${X(-3)},${Y(-19.6)} q${k(1)},${k(3.6)} ${k(3)},${k(3.6)} q${k(2)},0 ${k(3)},${k(-3.6)}z" fill="#f2f2f2"/>`+
+  `<rect x="${X(-3.4)}" y="${Y(-29.5)}" width="${k(6.8)}" height="${k(6.8)}" rx="${k(.8)}" fill="#111"/><rect x="${X(-3.4)}" y="${Y(-24.4)}" width="${k(6.8)}" height="${k(1.2)}" fill="#ffc65c"/><circle cx="${X(0)}" cy="${Y(-27)}" r="${k(.9)}" fill="#ffc65c"/>`}
+for(const[la,lo,s]of[[45.81325,15.97705,.85],[45.81325,15.97815,.85],[45.81142,15.97752,.8],[45.81142,15.97868,.8],[45.81315,15.97955,.75],[45.81315,15.9817,.75],[45.8063,15.9772,1],[45.8063,15.9790,1]]){const[x,y]=P(la,lo);add(y,nutc(x,y,s))}
 // --- znamenitosti ---
 const LM=[];const lm=(la,lo,fn,name,dy=0)=>{const[x,y]=P(la,lo);add(y,fn(x,y));if(name)LM.push([x,y+dy,name])};
 // katedrala

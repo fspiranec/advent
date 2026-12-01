@@ -4,7 +4,7 @@
 // Adeste Fideles, Hark! The Herald Angels Sing, Good King Wenceslas, O Tannenbaum),
 // pjesme se vrte nasumičnim redom, a zvuk se
 // generira u kodu kao glazbena kutija.
-// Svira tek kad korisnik klikne gumb (preglednici ne dopuštaju autoplay).
+// Uključena je prema zadanim postavkama i kreće na prvi dodir stranice (preglednici ne dopuštaju zvuk prije toga).
 {
 const SONGS=[
  {n:'Jingle Bells',bpm:132,bar:4,bells:1,
@@ -122,10 +122,19 @@ nextB.addEventListener('click',skip);
 const KEY='advent-glazba';
 const save=v=>{try{localStorage.setItem(KEY,v)}catch(e){}};
 onSong=n=>{lbl.textContent=n};
-function ui(){btn.setAttribute('aria-pressed',playing);btn.querySelector('.mi').textContent=playing?'❚❚':'♪';lbl.hidden=!playing;nextB.hidden=!playing}
-btn.addEventListener('click',()=>{playing?stop():start();save(playing?'1':'0');ui()});
-// ako je korisnik prošli put ostavio glazbu upaljenu, kreni na prvi dodir stranice
+function ui(){btn.setAttribute('aria-pressed',playing);btn.classList.toggle('on',playing);
+  btn.querySelector('.mi').textContent=playing?'Ugasi glazbu':armed?'Glazba kreće na dodir':'Upali glazbu';
+  btn.setAttribute('aria-label',playing?'Ugasi božićnu glazbu':'Upali božićnu glazbu');lbl.hidden=!playing;nextB.hidden=!playing}
+btn.addEventListener('click',()=>{disarm();playing?stop():start();save(playing?'1':'0');ui()});
+// glazba je uključena prema zadanim postavkama, osim ako ju je korisnik ugasio.
+// Preglednici ne puštaju zvuk prije prve interakcije, pa kreće na prvi dodir, klik ili tipku.
 let pref=null;try{pref=localStorage.getItem(KEY)}catch(e){}
-if(pref==='1'){const go=e=>{if(e.target.closest&&e.target.closest('#music'))return;removeEventListener('pointerdown',go,true);if(!playing){start();ui()}};addEventListener('pointerdown',go,true)}
+let armed=pref!=='0';
+const EV=['pointerup','keydown','touchend'];
+function disarm(){if(!armed)return;armed=false;for(const e of EV)removeEventListener(e,go,true)}
+function go(e){if(e.target.closest&&e.target.closest('#music,#musicNext'))return;if(e.type=='keydown'&&['Tab','Shift','Control','Alt','Meta'].includes(e.key))return;disarm();if(!playing){start();ui()}}
+if(armed){for(const e of EV)addEventListener(e,go,true);
+  // ako preglednik ipak dopušta zvuk odmah (npr. nakon ranijih posjeta), kreni odmah
+  try{const t=new (window.AudioContext||window.webkitAudioContext)();if(t.state==='running'){t.close();disarm();start()}else t.close()}catch(e){}}
 ui();
 }
