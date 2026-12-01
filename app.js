@@ -56,6 +56,9 @@ g+=`<polygon points="${pts(KAPTOL)}" fill="#13362c" stroke="#2f5d4f" stroke-widt
 for(const p of PARKS)g+=`<polygon points="${pts(p)}" fill="var(--park)" stroke="#1f5446" stroke-width="2"/>`;
 for(const s of ST){g+=`<polyline class="street" points="${pts(s[1])}" stroke-width="${s[2]*2+5}" stroke="#1a3a31"/>`;}
 for(const s of ST){g+=`<polyline class="street" points="${pts(s[1])}" stroke-width="${s[2]*2}"/>`;}
+// tračnice božićnog tramvaja: Ilica – Jelačić – Praška – Glavni kolodvor – Draškovićeva – Jurišićeva – Jelačić – Ilica
+const TRAM=[[45.8123,15.9650],[45.8126,15.9700],[45.8131,15.9771],[45.8114,15.9771],[45.8039,15.9771],[45.8039,15.9849],[45.8128,15.9847],[45.81315,15.9785],[45.81315,15.9774],[45.8127,15.9700],[45.8124,15.9650]];
+g+=`<polyline points="${pts(TRAM)}" fill="none" stroke="#5d7a70" stroke-width="3.4" opacity=".35" stroke-linejoin="round"/><polyline points="${pts(TRAM)}" fill="none" stroke="#14302a" stroke-width="1.6" stroke-linejoin="round"/>`;
 g+=`<rect x="-2000" y="-2000" width="${W+4000}" height="${H+4000}" fill="url(#snowdots)" opacity=".22" pointer-events="none"/>`;
 
 // ---------- 3D scena ----------
@@ -152,7 +155,9 @@ lm(45.8144,15.9733,(x,y)=>{let s=`<ellipse cx="${x}" cy="${y+1}" rx="12" ry="4" 
 // Kamenita vrata
 lm(45.8152,15.9762,(x,y)=>box(x-10,y-8,x+10,y,16,'#7d7062','#b8a98f')+`<path d="M${x-5},${y} v-8 a5,5 0 0 1 10,0 v8z" fill="#2a1d12"/><circle cx="${x}" cy="${y-4}" r="7" fill="url(#warm)"/>`);
 // uspinjača
-{const[a,b]=P(45.81375,15.9745),[c,d]=P(45.81435,15.97415);add(b,`<line x1="${a}" y1="${b}" x2="${c}" y2="${d-12}" stroke="#7b6a55" stroke-width="2"/><g transform="translate(${f((a+c)/2)},${f((b+d-12)/2)}) rotate(-35)"><rect x="-5" y="-4" width="10" height="7" rx="1" fill="#d23c3c"/><rect x="-3.5" y="-3" width="3" height="2.4" fill="#ffd27a"/><rect x=".5" y="-3" width="3" height="2.4" fill="#ffd27a"/></g>`)}
+const FUN=(()=>{const[a,b]=P(45.81375,15.9745),[c,d]=P(45.81435,15.97415);return[a,b,c,d-12]})();
+{const[a,b,c,d]=FUN;add(b,`<line x1="${f(a+2)}" y1="${f(b)}" x2="${f(c+2)}" y2="${f(d)}" stroke="#7b6a55" stroke-width="1.2"/><line x1="${f(a-2)}" y1="${f(b)}" x2="${f(c-2)}" y2="${f(d)}" stroke="#7b6a55" stroke-width="1.2"/>`+
+  `<rect x="${f(a-6)}" y="${f(b-6)}" width="12" height="7" fill="#d8c8a8"/><rect x="${f(c-6)}" y="${f(d-5)}" width="12" height="6" fill="#d8c8a8"/>`)}
 // Jelačić na konju + Manduševac s adventskim vijencem
 lm(45.8131,15.9769,(x,y)=>`<ellipse cx="${x}" cy="${y+1}" rx="11" ry="3" fill="#000" opacity=".35"/><rect x="${x-7}" y="${y-8}" width="14" height="8" fill="#b9b2a4"/>`+
   `<path transform="translate(${x},${y-8}) scale(.9)" d="M-12,0 l2,-9 c1,-4 6,-6 10,-5 l6,-6 2,1 -1,4 4,3 -2,2 -3,-1 -1,4 c3,1 4,4 3,7 l-2,0 0,-4 -6,1 -1,4 -2,0 0,-4 -6,0 -1,4z M0,-16 l1,-7 3,-2 2,2 -1,7z" fill="#41564b"/>`,'Ban Jelačić');
@@ -198,6 +203,48 @@ lm(45.80665,15.9696,(x,y)=>{let s=box(x-22,y-24,x+22,y,24,'#6d6253','url(#proj)'
 // Kvaternikov trg – kip i bor već postoje
 S.sort((a,b)=>a[0]-b[0]);
 g+=S.map(a=>a[1]).join('');
+// ---------- živi detalji (SMIL animacije; uz smanjeno kretanje sve stoji) ----------
+{const MOV=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const D=a=>'M'+a.map(p=>p.map(f).join(',')).join(' L');
+ const len=a=>{const c=[0];for(let i=1;i<a.length;i++)c.push(c[i-1]+Math.hypot(a[i][0]-a[i-1][0],a[i][1]-a[i-1][1]));return c};
+ const at=(a,c,t)=>{const s=t*c[c.length-1];let i=1;while(i<c.length-1&&c[i]<s)i++;const u=(s-c[i-1])/((c[i]-c[i-1])||1);return[a[i-1][0]+(a[i][0]-a[i-1][0])*u,a[i-1][1]+(a[i][1]-a[i-1][1])*u]};
+ const kt=a=>a.map(v=>v.toFixed(4)).join(';');
+ let s='<g class="live" pointer-events="none">';
+ // nažigač plinskih lampi na Gornjem gradu: obilazi lampe, zastane kod svake i upali je; u zoru se ugase
+ {const R=[[45.8152,15.9760],[45.8158,15.9752],[45.8161,15.9742],[45.8166,15.9729],[45.8159,15.9720],[45.8150,15.9726],[45.8147,15.9740]].map(a=>P(...a)),c=len(R),Lt=c[c.length-1];
+  const n=7,v=11,stop=1.6,walk=Lt/v,T=Math.ceil(walk+n*stop+16),kp=[0],kT=[0];let t=0,lit=[];
+  for(let i=0;i<n;i++){const p=(i+.5)/n;t+=(p-kp[kp.length-1])*walk;kp.push(p);kT.push(t/T);t+=stop;kp.push(p);kT.push(t/T);lit.push((t-stop/2)/T)}
+  t+=(1-kp[kp.length-1])*walk;kp.push(1);kT.push(t/T);const tEnd=t/T;kp.push(1);kT.push(1);
+  s+=`<path d="${D(R)}" fill="none" stroke="#3d6a5b" stroke-width="2" stroke-dasharray="1 3" stroke-linecap="round" opacity=".7"/>`;
+  for(let i=0;i<n;i++){const[x0,y0]=at(R,c,(i+.5)/n),x=x0+4,y=y0-2,tl=lit[i];
+   const fade=MOV?`<animate attributeName="opacity" dur="${T}s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;${tl.toFixed(4)};${(tl+.006).toFixed(4)};.9;.96;1"/>`:'';
+   s+=`<g transform="translate(${f(x)},${f(y)}) scale(1.5)"><line x1="0" y1="0" x2="0" y2="-9" stroke="#55665f" stroke-width="1"/><polygon points="-2.2,-12.6 2.2,-12.6 1.6,-8.8 -1.6,-8.8" fill="#24342f" stroke="#8a9a92" stroke-width=".5"/><polygon points="-2.4,-12.6 2.4,-12.6 0,-14.4" fill="#55665f"/>`+
+     `<g opacity="${MOV?0:1}">${fade}<circle cx="0" cy="-10.7" r="10" fill="url(#warm)"/><polygon points="-1.6,-12.2 1.6,-12.2 1.2,-9.2 -1.2,-9.2" fill="#ffe6a8"/></g></g>`}
+  const man=`<ellipse cx="0" cy="0" rx="2.6" ry=".9" fill="#000" opacity=".35"/><path d="M-1.7,0 L-1.3,-5.2 L1.3,-5.2 L1.7,0z" fill="#26313a"/><circle cx="0" cy="-6.4" r="1.3" fill="#f0d2b4"/><rect x="-1.6" y="-8.6" width="3.2" height="1.6" fill="#141a1f"/><rect x="-2.3" y="-7.2" width="4.6" height=".5" fill="#141a1f"/><line x1="1.2" y1="-4" x2="4.6" y2="-12" stroke="#7a5a3a" stroke-width=".6"/><circle cx="4.6" cy="-12.3" r=".9" fill="#ffd34d"/>`;
+  s+=MOV?`<g><g transform="scale(1.5)">${man}</g><animateMotion dur="${T}s" repeatCount="indefinite" calcMode="linear" keyPoints="${kt(kp)}" keyTimes="${kt(kT)}" path="${D(R)}"/><animate attributeName="opacity" dur="${T}s" repeatCount="indefinite" values="1;1;0;0;1" keyTimes="0;${tEnd.toFixed(4)};${(tEnd+.02).toFixed(4)};.98;1"/></g>`
+     :`<g transform="translate(${f(R[6][0])},${f(R[6][1])}) scale(1.5)">${man}</g>`;}
+ // uspinjača: čeka dolje, vozi gore, čeka gore, vraća se
+ {const[a,b,c2,d]=FUN,cab=`<g transform="rotate(-35)"><rect x="-6" y="-4.5" width="12" height="8" rx="1.2" fill="#d23c3c"/><rect x="-6" y="1.5" width="12" height="1.4" fill="#f2e8c8"/><rect x="-4.4" y="-3.3" width="3.4" height="2.8" fill="#ffd27a"/><rect x="1" y="-3.3" width="3.4" height="2.8" fill="#ffd27a"/></g>`;
+  s+=MOV?`<g>${cab}<animateMotion dur="16s" repeatCount="indefinite" calcMode="spline" keyPoints="0;0;1;1;0" keyTimes="0;.18;.5;.68;1" keySplines="0 0 1 1;.45 0 .55 1;0 0 1 1;.45 0 .55 1" path="M${f(a)},${f(b-3)} L${f(c2)},${f(d-3)}"/></g>`
+     :`<g transform="translate(${f((a+c2)/2)},${f((b+d)/2-3)})">${cab}</g>`}
+ // Grički top: svaki dan u podne – ovdje bljesak i oblačić dima s Lotrščaka svakih 40 s
+ {const[x0,y0]=P(45.8144,15.9733),x=x0-10,y=y0-44;
+  if(MOV)s+=`<circle cx="${f(x)}" cy="${f(y)}" r="3" fill="#ffd34d" opacity="0"><animate attributeName="opacity" dur="40s" begin="6s" repeatCount="indefinite" values="0;1;0;0" keyTimes="0;.005;.02;1"/></circle>`+
+   [0,1,2].map(i=>`<circle cx="${f(x-3-i*3)}" cy="${f(y-i*2)}" r="2" fill="#e8ece9" opacity="0"><animate attributeName="r" dur="40s" begin="${6+i*.15}s" repeatCount="indefinite" values="2;2;${7+i*2};${9+i*2}" keyTimes="0;.004;.08;1"/><animate attributeName="opacity" dur="40s" begin="${6+i*.15}s" repeatCount="indefinite" values="0;.75;0;0" keyTimes="0;.006;.12;1"/><animate attributeName="cy" dur="40s" begin="${6+i*.15}s" repeatCount="indefinite" values="${f(y-i*2)};${f(y-i*2)};${f(y-i*2-10)};${f(y-i*2-10)}" keyTimes="0;.004;.12;1"/></circle>`).join('')}
+ // klizači na Ledenom parku
+ {const[x,y]=P(45.8059,15.9781),sk=['#e0465a','#2f5fa8','#ffc65c','#b48cff','#7df0c8','#ffffff'];
+  for(let i=0;i<6;i++){const side=i%2?1:-1,cx=x+side*22,rx=15-(i>>1)*2.5,ry=8.5-(i>>1)*1.4,dir=i%4<2?1:0;
+   const p=`M${f(cx-rx)},${f(y)} a${rx},${ry} 0 1,${dir} ${f(2*rx)},0 a${rx},${ry} 0 1,${dir} ${f(-2*rx)},0`;
+   const fig=`<rect x="-.9" y="-4" width="1.8" height="4" fill="${sk[i]}"/><circle cy="-5" r="1" fill="#f3d6c0"/>`;
+   s+=MOV?`<g>${fig}<animateMotion dur="${9+i*1.3}s" begin="-${i*1.7}s" repeatCount="indefinite" path="${p}"/></g>`:''}}
+ // Veseli božićni tramvaj (ZET) s lampicama
+ {const R=TRAM.map(a=>P(...a)),c=len(R),T=Math.round(c[c.length-1]/42),cols=['#e0465a','#ffc65c','#7df0c8','#8fd3ff'];
+  let tr=`<ellipse cx="17" cy="0" rx="9" ry="5" fill="url(#warm)"/><rect x="-15" y="-4.2" width="30" height="8.4" rx="3" fill="#000" opacity=".35" transform="translate(1,1.5)"/><rect x="-15" y="-4.2" width="30" height="8.4" rx="3" fill="#2563b8"/><rect x="-13" y="-2.2" width="26" height="4.4" rx="1.5" fill="#e9eef0"/><line x1="0" y1="-4.2" x2="0" y2="4.2" stroke="#173f7a" stroke-width=".8"/>`;
+  for(let i=0;i<9;i++)for(const yy of[-4.2,4.2])tr+=`<circle class="tl" style="animation-delay:${((i*.41+(yy>0?.7:0))%2).toFixed(2)}s" cx="${f(-13+i*3.25)}" cy="${yy}" r="1.1" fill="${cols[(i+(yy>0?2:0))%4]}"/>`;
+  tr+=`<path d="M-4,0 l3,-1.8 v3.6z M6,0 l-2.4,-1.6 v3.2z" fill="#1f6b4c"/><circle cx="-1" cy="0" r=".7" fill="#ffd34d"/><circle cx="15" cy="-2.4" r=".9" fill="#fff6d8"/><circle cx="15" cy="2.4" r=".9" fill="#fff6d8"/>`;
+  s+=MOV?`<g>${tr}<animateMotion dur="${T}s" repeatCount="indefinite" rotate="auto" path="${D(R)}"/></g>`
+     :`<g transform="translate(${f(R[3][0])},${f(R[3][1]-20)}) rotate(90)">${tr}</g>`}
+ g+=s+'</g>'}
 // nazivi
 // nazivi ulica: na sredini najduljeg odsječka, položeni uz ulicu (uvijek uspravno čitljivo)
 for(const s of ST){const q=s[1].map(a=>P(...a));let bi=0,bl=0;
