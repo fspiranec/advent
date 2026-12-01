@@ -1,47 +1,49 @@
 # Handover – Interaktivna karta Adventa u Zagrebu 2026
 
-Stanje: 1. 12. 2026. Autor prve verzije je Claude (Cowork), a nastavak je predviđen u Claude Codeu i objava na web.
+Stanje: 1. 12. 2026. Prvu verziju napravio je Claude (Cowork), a nastavak je rađen u Claude Codeu (podjela na datoteke, UX, vijenac, glazba).
 
 ## 1. Što je ovo
 
-Ovo je interaktivna karta Adventa u Zagrebu 2026. (28. 11. 2026. – 7. 1. 2027.) u jednoj samostalnoj HTML datoteci, bez build koraka i bez ovisnosti. Izvana se učitava samo Google Font (Young Serif i Figtree).
+Ovo je interaktivna karta Adventa u Zagrebu 2026. (28. 11. 2026. – 7. 1. 2027.). To je statična stranica bez build koraka i bez ovisnosti, a radi i dvoklikom na `index.html`. Izvana se učitava samo Google Font (Young Serif i Figtree).
 
-- Trenutna verzija na claude.ai (privatna): https://claude.ai/artifact/7yumEzpgWVZEVDia1GwCLw
-- Datoteka: `index.html` (oko 550 redaka; HTML, CSS i JS su u istoj datoteci)
+- GitHub: https://github.com/fspiranec/advent
+- Objava: Vercel (statično, bez konfiguracije)
+- Stara verzija u jednoj datoteci na claude.ai (privatna): https://claude.ai/artifact/7yumEzpgWVZEVDia1GwCLw
 
 ### Funkcionalnosti
 
-- **2.5D ilustrirana karta centra u SVG-u.** Pogled je nagnut, a znamenitosti su nacrtane rukom: katedrala, sv. Marko, Lotrščak s uspinjačom, ban Jelačić i adventski vijenac, Neboder, paviljon na Zrinjevcu, Umjetnički paviljon, Ledeni park, Glavni kolodvor, HNK i Državni arhiv. Uz to su adventske kućice, borovi, drvoredi s lampicama, blokovi Donjeg grada i kuće Gornjeg grada.
+- **2.5D ilustrirana karta centra u SVG-u.** Pogled je nagnut. Ručno su nacrtane znamenitosti (katedrala, sv. Marko, Lotrščak s uspinjačom, ban Jelačić i vijenac na Manduševcu, Neboder, paviljon na Zrinjevcu, Umjetnički paviljon, Ledeni park, Glavni kolodvor, HNK i Državni arhiv) te adventske kućice i borovi. Blokovi Donjeg grada su namjerno tiha pozadina: niski su, imaju snijeg na krovu i nemaju prozore. Generičkih kuća nema, kako bi se isticali samo Advent i znamenitosti. Uz ulice je ulična rasvjeta.
 - **Navigacija po karti:** pomicanje mišem, kotačić, pinch na mobitelu i gumbi + / − / reset.
-- **44 lokacije** u 5 kategorija (gastro, svjetla, koncerti i kultura, djeca, klizanje) s filtrima i pretragom. Pretraga traži i po jelima iz cjenika.
-- **„Što je na dan…“:** odabereš datum i vidiš aktivne lokacije te satnicu događanja tog dana.
-- **Panel s detaljima:** opis, radno vrijeme, trajanje, popis termina i cjenik gdje postoji.
-- **Gastro sekcija:** pregled tipičnih cijena i puni cjenici za Europski trg, Fuliranje i Baš Naš.
-- **Ugođaj:** snijeg koji pada (canvas), girlanda lampica, odbrojavanje do Božića i adventski vijenac koji pali svijeće po adventskim nedjeljama. Animacije se isključuju kad je u sustavu uključeno `prefers-reduced-motion`.
+- **44 lokacije** u 5 kategorija s filtrima i pretragom. Pretraga traži i po jelima iz cjenika.
+- **„Što je na dan…“:** datum, gumb „Danas“ i satnica događanja tog dana.
+- **Panel s detaljima:** opis, termini, cjenik, gumb „Upute do lokacije“ (Google Maps, pješice) i „Podijeli“. Na mobitelu se otvara kao donja ploča preko karte. Svaka lokacija ima poveznicu `#id` (npr. `/#fuliranje`), a Esc zatvara panel.
+- **Adventski vijenac u zaglavlju** sa zagrebačkim motivima: licitarska srca, šestinski kišobrani i vrpca u bojama krova sv. Marka. Svake adventske nedjelje (29. 11., 6., 13. i 20. 12.) upali se jedna crvena svijeća. Na Božić zasvijetle lampice i zvijezda na boru u sredini.
+- **Božićna glazba (gumb „Glazba“):** Jingle Bells, Deck the Halls, We Wish You a Merry Christmas i Tiha noć. Sve su skladbe javno dobro, a zvuk glazbene kutije i praporaca sintetizira se u pregledniku (Web Audio), pa nema audio datoteka ni licenci. Glazba svira tek na klik. Ako ju je korisnik ostavio upaljenu, kreće na prvi dodir stranice.
+- **Ugođaj:** snijeg, girlanda i odbrojavanje do Božića. Uz `prefers-reduced-motion` nema animacija.
+- **Pregled drugog dana:** `?dan=2026-12-25` u adresi glumi zadani datum (vijenac, odbrojavanje, „Danas“).
 
-## 2. Struktura koda (`index.html`)
+## 2. Struktura projekta
 
-| Redci (približno) | Što |
+| Datoteka | Što |
 |---|---|
-| 1–170 | `<head>`, CSS (tamna borova paleta: `--bg #0c231c`, `--gold #ffc65c`, `--red #e0465a`) i HTML kostur |
-| 176 | `CATS` – kategorije i njihove boje |
-| 183–237 | **Podaci: `L`** – sve lokacije |
-| 238–250 | `OUT` – lokacije izvan karte (lista ispod karte) |
-| 253–254 | Projekcija: `P(lat, lon)` → SVG koordinate (1 jedinica = 1 m, y je stisnut faktorom `SQ = 0.62` za nagnuti pogled) |
-| 257–291 | Geometrija: `ST` (ulice), `PARKS`, `GRADEC`, `KAPTOL` – **ručno procijenjene koordinate** |
-| 306–437 | **3D scena:** `box()` (kutija s prednjom stranom i krovom), `house()`, `tree()`, `xtree()` (bor), `hut()` (adventska kućica), klasteri kućica `cluster(id, …)` i znamenitosti `lm(...)`. Sve se slaže u `S` i sortira po y radi ispravnog preklapanja |
-| 439–497 | Stanje i UI: `evOn()`, `visible()`, `render()` (markeri i lista), `show()` (detalji), `menu()` (cjenik) |
-| 498–530 | Pan/zoom preko `viewBox` i skaliranje natpisa |
-| kraj | Girlanda, odbrojavanje i snijeg |
+| `index.html` | HTML kostur, meta podaci, redoslijed skripti |
+| `style.css` | Sav CSS (paleta: `--bg #0c231c`, `--gold #ffc65c`, `--red #e0465a`). Mobilni prikaz je ispod 900 px |
+| `data.js` | **Podaci:** `NOW` (danas ili `?dan=`), `ADVENT_SUNDAYS`, `CATS`, `L` (lokacije), `OUT` (izvan karte) i pomoćne `R`, `many`, `D`, `iso` |
+| `app.js` | Karta: projekcija `P(lat, lon)`, geometrija (`ST`, `PARKS`, `GRADEC`, `KAPTOL`), 3D scena (`box()`, `bldgRow()`, `lamp()`, `hut()`, `xtree()`, `lm()`), stanje i UI (`render`/`renderMap`, `show`/`hide`), pan/zoom, girlanda, odbrojavanje i snijeg |
+| `wreath.js` | Adventski vijenac u zaglavlju |
+| `audio.js` | Sintetizirana božićna glazba |
+| `favicon.svg` | Ikona |
+
+Skripte su obične (bez modula), a podaci su u JS datoteci namjerno, a ne u JSON-u koji se učitava s `fetch`. Tako stranica radi i dvoklikom, bez servera.
 
 ### Model podataka lokacije (`L`)
 
 ```js
 {
-  id: 'zrinjevac',            // stabilni ključ; koriste ga i klasteri kućica (data-id)
+  id: 'zrinjevac',            // stabilni ključ; koriste ga kućice (data-id) i poveznica #zrinjevac
   n: 'Advent na Zrinjevcu',   // naziv
   c: 'gastro',                // gastro | svjetlo | glazba | djeca | klizanje
-  la: 45.8101, lo: 15.9780,   // približna pozicija
+  la: 45.8101, lo: 15.9780,   // približna pozicija (koristi se i za "Upute do lokacije")
   w: 'opis + radno vrijeme',
   e: [                        // događaji
     ['2026-11-28','2027-01-07','', 'Kućice…', 1],  // raspon (5. element = 1) → "radi cijelo razdoblje"
@@ -74,36 +76,42 @@ Izvori moraju ostati navedeni na stranici, jer su cijene preuzete iz medija, a l
 4. **Doček na Trgu bana Jelačića:** izvođači još nisu objavljeni.
 5. **Neprovjereno sa službenim izvorom:** HAZU dekoracija i Mjesečev vrt (Park Bele IV.) dolaze iz medija, a u izvučenom tekstu službenog PDF-a ih nema. Treba provjeriti.
 6. **Natpisi** se na manjem zoomu mogu preklapati. Postoji jednostavno izbjegavanje preklapanja, ali nije savršeno.
-7. **Jedan veliki inline JS blok** – za daljnji razvoj treba ga razdvojiti (vidi plan).
+7. **Glazba je sintetizirana**, pa zvuči kao glazbena kutija, a ne kao snimka. Za pravu snimku treba izvor s jasnom licencom (npr. CC0 ili javno dobro) i provjera prije objave.
+8. **Performanse karte:** scena ima oko 8.500 SVG elemenata. Na slabijim mobitelima pomicanje može biti manje glatko. Ako zatreba, statični dio se može rasterizirati ili prijeći na MapLibre (vidi plan).
 
-## 5. Preporučeni plan u Claude Codeu
+## 5. Plan dalje
 
-**Korak 1 – struktura projekta (bez promjene izgleda)**
-- Rastaviti na `index.html`, `style.css`, `app.js`, `data/locations.json`, `data/outside.json` i `data/menus.json`.
-- Dodati jednostavan lokalni server (`npx serve`) i provjeru konzole (bez grešaka) kroz Playwright.
+**Gotovo:** podjela na datoteke, UX za mobitel, vijenac, glazba i smirena 3D pozadina.
 
-**Korak 2 – prava karta (preporuka)**
-- Prijeći na **MapLibre GL JS** s besplatnom podlogom **OpenFreeMap** (bez API ključa) ili MapTiler. Uključiti `fill-extrusion` za prave 3D zgrade iz OSM-a, nagib oko 50°, tamni stil u boji palete.
-- Postojeće ilustracije (katedrala, kućice, bor, vijenac…) pretvoriti u SVG sličice i postaviti ih kao markere ili simbole na točne koordinate.
-- Koordinate lokacija preuzeti ili provjeriti iz Google Maps poveznica na službenoj stranici, odnosno iz OSM-a.
+**Prava karta (opcionalno):**
+- Prijeći na **MapLibre GL JS** s besplatnom podlogom **OpenFreeMap** (bez API ključa), `fill-extrusion` za 3D zgrade, nagib oko 50° i tamni stil u boji palete.
+- Ilustracije (katedrala, kućice, bor…) postaviti kao SVG markere na točne koordinate.
+- Raditi na zasebnoj grani i usporediti s postojećom ilustriranom kartom.
 
-**Korak 3 – sadržaj**
-- Dopuniti cjenike koji nedostaju čim se pojave u medijima.
-- Dodati EN verziju (struktura podataka podržava dodavanje polja `n_en`, `w_en`).
-- Opcionalno: preporučena šetnja (ruta), filter „otvoreno sada“, dijeljenje odabrane lokacije preko `#hash`.
+**Sadržaj:**
+- Dopuniti cjenike koji nedostaju.
+- Dodati EN verziju (polja `n_en`, `w_en`).
+- Opcionalno: preporučena šetnja i filter „otvoreno sada“.
 
-**Korak 4 – objava**
-- Najbrže je Netlify Drop (povući mapu na https://app.netlify.com/drop). Alternative su GitHub Pages i Cloudflare Pages (statično, besplatno).
-- Dodati `og:image` (screenshot karte), favicon i meta opis.
+**Objava (Vercel):**
+- U Vercelu: *Add New → Project → Import* repozitorij `fspiranec/advent`. Framework: *Other*, bez build naredbe, output je korijen. Svaki push na `main` automatski se objavljuje.
+- Dodati `og:image` (screenshot karte, 1200×630) kad stranica bude javna.
 
-## 6. Prompt za početak u Claude Codeu
+## 6. Lokalni rad
 
-> U ovoj mapi je `index.html` (interaktivna karta Adventa u Zagrebu) i `HANDOVER.md`. Pročitaj handover. Prvo rastavi projekt prema Koraku 1 bez promjene izgleda i ponašanja, pokreni lokalni server i Playwrightom provjeri da nema grešaka u konzoli. Zatim mi predloži plan za Korak 2 (MapLibre + OpenFreeMap s 3D zgradama) prije nego što ga kreneš raditi.
+```
+python -m http.server 5173
+```
+
+Server nije nužan, jer i dvoklik na `index.html` radi. Playwright se ne koristi; provjera se radi ručno u pregledniku prema popisu ispod.
 
 ## 7. Provjera nakon svake promjene
 
-- Konzola bez grešaka; karta se učitava i na 390 px širine (mobitel).
+- Konzola bez grešaka; karta se učitava i na 375 px širine (mobitel), a detalji se otvaraju kao donja ploča.
 - Datum 28. 11. 2026. prikazuje otvorenje (16:30 svijeća, 18:30 Ledeni park, 19:45 lampice).
 - Klik na kućicu na Europskom trgu otvara panel s cjenikom.
 - Pretraga „fritule“ vraća lokacije s cjenikom.
 - Uz `prefers-reduced-motion` nema snijega ni treptanja.
+- `?dan=2026-12-14` → gore 3 svijeće; `?dan=2026-12-25` → lampice na boru.
+- Gumb „Glazba“ svira i gasi se, a ispod se prikazuje naziv pjesme.
+- `/#europski` otvara EU Advent s cjenikom.
