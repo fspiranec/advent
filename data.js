@@ -19,7 +19,7 @@ const many=(ds,t,x)=>ds.map(d=>[d,0,t,x]);
 const D=s=>s.split(',').map(x=>{const[d,m]=x.trim().split('.');return (m=='1'?'2027-01-':'2026-'+m.padStart(2,'0')+'-')+d.padStart(2,'0')});
 const SIMF='Adventska simfonija grada';
 const L=[
- {id:'jelacic',n:'Baš Naš Vremeplov – Trg bana Jelačića',c:'gastro',la:45.8131,lo:15.9772,w:'Nostalgična blagdanska priča uz glazbu i hranu; dekoracija Very Merry Square. Pon–pet 11:30–24, sub–ned 10–24, Badnjak i Božić 10–24, Stara godina 10–02.',e:[R('2026-11-25','2027-01-07','','Baš Naš Vremeplov'),['2026-11-28',0,'16:30','Paljenje prve adventske svijeće (Manduševac)'],['2026-12-24',0,'11:00','Podnevne adventske melodije (Hieronimus)'],['2026-12-31',0,'navečer','Doček Nove godine – središnji gradski koncert']],
+ {id:'jelacic',n:'Baš Naš Vremeplov – Trg bana Jelačića',c:'gastro',la:45.8131,lo:15.9772,w:'Nostalgična blagdanska priča uz glazbu i hranu; dekoracija Very Merry Square. Pon–pet 11:30–24, sub–ned 10–24, Badnjak i Božić 10–24, Stara godina 10–02.',e:[R('2026-11-25','2027-01-07','','Baš Naš Vremeplov'),['2026-11-28',0,'16:30','Paljenje prve adventske svijeće (Manduševac)'],['2026-12-15',0,'20:20','Koncert „Želim život” (Zaklada Ana Rukavina)'],['2026-12-24',0,'11:00','Podnevne adventske melodije (Hieronimus)'],['2026-12-31',0,'navečer','Doček Nove godine – središnji gradski koncert']],
   g:[['Fritule','4 € (na jednoj kućici 4,90 €)'],['Debrecinka / kranjska','5,40 / 5,90 €'],['Kobasica sa sirom / domaća dimljena','6,40 / 6,90 €'],['Hamburger / s dodacima','9,90 / 10,90 €'],['Sarma ili buncek s pireom i zeljem','10 €'],['Pašticada s domaćim makarunima','9,50 €'],['Kroketi s buncekom','8,50 €'],['Kuhano vino','4 €'],['Kuhani gin','7 €'],['Winter House – Classic / Rustic burger','9,90 / 10,90 €'],['Winter House – tortilja s piletinom','9,20 €'],['Winter House – sendvič s trganom svinjetinom','10,90 €'],['Winter House – pileća hrenovka','4,50 €'],['Povratna šalica / plastična čaša','5 / 2 € (depozit)']]},
  {id:'tram',n:'Veseli božićni tramvaj',c:'djeca',la:45.8124,lo:15.9779,w:'Dva okićena tramvaja s polaskom kod Trga bana Jelačića (ugao Praške). Flash mob vožnje uz glazbu.',e:[R('2026-11-29','2027-01-07','','Vožnje veselog tramvaja'),...many(D('3.12,4.12,9.12,10.12,17.12,18.12,21.12'),'17:20','Flash mob u tramvaju'),...many(D('5.12,12.12,19.12'),'11:00','Flash mob u tramvaju')]},
  {id:'bakovic',n:'Prolaz sestara Baković',c:'glazba',la:45.8127,lo:15.9790,w:'Zagrebačke adventske razglednice – kratki glazbeni prizori u prolazu.',e:many(D('8.12,10.12,16.12,23.12'),'16:00','Zagrebačke adventske razglednice')},
@@ -78,5 +78,6 @@ const OUT=[
  ['Grad svetog Nikole','ZOO vrt, Edukacijski trg (ulaz s rampe, Fakultetsko dobro 1) – 5. i 6. 12. od 14 do 18 h, besplatan program za djecu'],
  ['Z Centar','Ice Wonderland klizalište i Winter WonderZ, 20. 11. – 10. 1.'],
  ['Zagrebački velesajam','Christmas Bazaar 6. 12. (12–16 h); Van Gogh Alive do 24. 1.'],
+ ['Adventski Open House Zagreb','„Tajne arhitekture grada”, 9. i 16. 12.'],
  ['Kvartovi','Trešnjevka, Dubrava, Sesvete, Novi Zagreb, Stenjevec, Podsused-Vrapče, Podsljeme, Brezovica']
 ];
